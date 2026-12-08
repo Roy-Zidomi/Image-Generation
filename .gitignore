@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+.pytest_cache/
+runs/exploration/*
+runs/final/*
+runs/video/*
+!runs/**/README.md
+submission/*.zip

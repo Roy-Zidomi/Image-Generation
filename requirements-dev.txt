@@ -1,0 +1,9 @@
+# Tooling LOKAL kit (tanpa GPU). Python >= 3.11.
+# Bukan requirements submission — itu dibuat otomatis oleh scripts/make_requirements.py dari output Colab.
+pillow>=10.1
+numpy>=1.25
+matplotlib>=3.8
+pytest>=8
+ftfy>=6.1          # tokenizer CLIP offline (scripts/count_clip_tokens.py)
+regex>=2023.0      # tokenizer CLIP offline
+streamlit==1.68.0  # untuk tes AppTest app.py (tests/test_streamlit_mock.py); boleh dilewati -> tes di-skip

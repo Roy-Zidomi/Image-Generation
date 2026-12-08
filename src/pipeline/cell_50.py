@@ -1,0 +1,49 @@
+# Refiner Pattern (Two-Stage Generation): Base (text-to-image) -> Refiner (img2img, strength kecil).
+# Model Kriteria 2 tidak dipakai lagi: bebaskan VRAM sebelum memuat refiner.
+del seg_model, inpaint_pipe
+flush_gpu()
+
+# Refiner = model yang SAMA dengan Base (stable-diffusion-v1-5/stable-diffusion-v1-5) via StableDiffusionImg2ImgPipeline
+refiner_pipe = StableDiffusionImg2ImgPipeline.from_pretrained(BASE_MODEL_ID, torch_dtype=DTYPE, **FP16_KWARGS).to(DEVICE)
+refiner_pipe.set_progress_bar_config(disable=True)
+
+# TODO(agent): prompt/strength final dari eksplorasi (docs/DECISIONS.md)
+REFINER_PROMPT = ("a cyberpunk man in a leather jacket standing in a neon-lit city street at night, rain, "
+                  "reflections, highly detailed digital art")
+REFINER_NEGATIVE_PROMPT = NEGATIVE_PROMPT
+REFINER_SEED = 42
+BASE_STEPS = 25
+REFINER_STRENGTH = 0.3   # kecil: hanya memperhalus detail, komposisi dipertahankan
+REFINER_STEPS = 50       # langkah efektif img2img = int(REFINER_STEPS * REFINER_STRENGTH)
+
+
+def generate_with_refiner(prompt, negative_prompt, seed, base_steps=25, guidance_scale=7.5,
+                          refiner_strength=0.3, refiner_steps=50):
+    # Stage 1 — Base: StableDiffusionPipeline (seperti Kriteria 1)
+    base_image = pipe(prompt=prompt, negative_prompt=negative_prompt, num_inference_steps=base_steps,
+                      guidance_scale=guidance_scale, generator=make_generator(seed)).images[0]
+    # Stage 2 — Refiner: StableDiffusionImg2ImgPipeline menyempurnakan gambar Stage 1
+    refined_image = refiner_pipe(prompt=prompt, negative_prompt=negative_prompt, image=base_image,
+                                 strength=refiner_strength, num_inference_steps=refiner_steps,
+                                 guidance_scale=guidance_scale, generator=make_generator(seed)).images[0]
+    return base_image, refined_image
+
+
+def sharpness(img):
+    """Variance of Laplacian (semakin besar = tepi/detail semakin tajam)."""
+    lap = img.convert("L").filter(ImageFilter.Kernel((3, 3), [0, 1, 0, 1, -4, 1, 0, 1, 0], scale=1, offset=128))
+    return float(np.asarray(lap, dtype=np.float32).var())
+
+
+base_img, refined_img = generate_with_refiner(REFINER_PROMPT, REFINER_NEGATIVE_PROMPT, REFINER_SEED, BASE_STEPS,
+                                              7.5, REFINER_STRENGTH, REFINER_STEPS)
+save_image(base_img, "k2_refiner_before.png")
+save_image(refined_img, "k2_refiner_after.png")
+show_images([base_img, refined_img], ["Before (Base)", "After (Refiner)"], cols=2, size=6,
+            suptitle=f"Base {BASE_STEPS} steps -> Refiner img2img strength {REFINER_STRENGTH}")
+
+CROP_BOX = (160, 96, 416, 352)   # zoom detail area yang sama pada kedua gambar
+show_images([base_img.crop(CROP_BOX).resize((512, 512), Image.LANCZOS),
+             refined_img.crop(CROP_BOX).resize((512, 512), Image.LANCZOS)],
+            [f"Detail Before (crop {CROP_BOX})", "Detail After (crop sama)"], cols=2, size=5)
+print(f"Ketajaman (variance of Laplacian): before={sharpness(base_img):.1f} | after={sharpness(refined_img):.1f}")
