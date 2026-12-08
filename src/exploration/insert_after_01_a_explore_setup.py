@@ -4,8 +4,21 @@ import shutil
 import textwrap
 
 EXPLORE_DIR = "exploration"
-os.makedirs(EXPLORE_DIR, exist_ok=True)
+FULL_DIR = os.path.join(EXPLORE_DIR, "full")   # kandidat resolusi penuh (detail, bingkai, koordinat mask)
+os.makedirs(FULL_DIR, exist_ok=True)
 EXPLORE_LOG = []
+# Run ulang (HANDOFF B) cukup mengeksplorasi ulang Kriteria 2: set False agar pencarian prompt K1 dilewati.
+EXPLORE_K1_PROMPTS = True
+
+
+def save_full(name, img):
+    """Simpan kandidat resolusi penuh ke exploration/full/ (.jpg untuk kanvas besar agar zip tetap kecil)."""
+    path = os.path.join(FULL_DIR, name)
+    if name.lower().endswith(".jpg"):
+        img.convert("RGB").save(path, quality=92)
+    else:
+        img.save(path)
+    return img
 
 
 def make_sheet(images, labels, cols=4, cell=320, label_h=48, pad=8):

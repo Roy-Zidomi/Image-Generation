@@ -99,6 +99,12 @@ def test_exploration_notebook_dry_run(tmp_path, monkeypatch):
               "k2_auto_inpaint_search.png", "k2_outpaint_search.png", "k2_zoom_search.png",
               "k2_refiner_search.png", "exploration_log.json"]:
         assert f in names, f
+    full = set(os.listdir(os.path.join(exp, "full")))
+    for f in ["k1_P0_simple.png", "k1_P7_adv_cfg11.0_st50.png", "k2_inpaint_maskA_I0.png", "k2_inpaint_maskF_I2.png",
+              "k2_auto_inpaint_the_planet_earth.png", "k2_outpaint_seed9_st1.0.jpg", "k2_zoom_edge_st0.92_seed77.jpg",
+              "k2_refiner_R0_base.png", "k2_refiner_R1_strength0.4.png"]:
+        assert f in full, f
+    assert len(ns["MASK_CANDIDATES"]) >= 6, "kandidat mask harus beragam untuk bahan trial & error"
     assert os.path.exists(os.path.join(ns["__workdir__"], "exploration_outputs.zip"))
 
 

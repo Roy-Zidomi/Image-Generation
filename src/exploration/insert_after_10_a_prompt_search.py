@@ -12,12 +12,16 @@ PROMPT_CANDIDATES = [
 ]
 ADV_SETTINGS = [(7.5, 30), (9.0, 40), (11.0, 50)]
 
-for idx, p in enumerate(PROMPT_CANDIDATES):
-    n = count_prompt_tokens(p)
-    imgs = [generate_simple_image(p, NEGATIVE_PROMPT, SEED)]
-    labs = [f"P{idx} SIMPLE (50 st, cfg 7.5) | {n} tok"]
-    for g, st in ADV_SETTINGS:
-        imgs.append(generate_advanced_image(p, NEGATIVE_PROMPT, SEED, g, st))
-        labs.append(f"P{idx} ADVANCED cfg {g}, {st} steps")
-    save_sheet(f"k1_prompt_P{idx}.png", imgs, labs, cols=4, cell=300)
-    log("k1_prompt", idx=idx, prompt=p, tokens=n, adv_settings=ADV_SETTINGS)
+if EXPLORE_K1_PROMPTS:
+    for idx, p in enumerate(PROMPT_CANDIDATES):
+        n = count_prompt_tokens(p)
+        imgs = [save_full(f"k1_P{idx}_simple.png", generate_simple_image(p, NEGATIVE_PROMPT, SEED))]
+        labs = [f"P{idx} SIMPLE (50 st, cfg 7.5) | {n} tok"]
+        for g, st in ADV_SETTINGS:
+            imgs.append(save_full(f"k1_P{idx}_adv_cfg{g}_st{st}.png",
+                                  generate_advanced_image(p, NEGATIVE_PROMPT, SEED, g, st)))
+            labs.append(f"P{idx} ADVANCED cfg {g}, {st} steps")
+        save_sheet(f"k1_prompt_P{idx}.png", imgs, labs, cols=4, cell=300)
+        log("k1_prompt", idx=idx, prompt=p, tokens=n, adv_settings=ADV_SETTINGS)
+else:
+    print("Pencarian prompt K1 dilewati (EXPLORE_K1_PROMPTS = False).")

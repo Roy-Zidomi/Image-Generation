@@ -16,7 +16,9 @@ AUTO_CANDIDATES = [
 imgs, labs = [], []
 for q, p in AUTO_CANDIDATES:
     m, _ = segment_mask(SEG_SOURCE_IMAGE, q, SEG_THRESHOLD, SEG_DILATE)
-    imgs += [overlay_mask(SEG_SOURCE_IMAGE, m, (0, 200, 0)), inpaint_engine(SEG_SOURCE_IMAGE, m, p, seed=AUTO_INPAINT_SEED)]
+    res = inpaint_engine(SEG_SOURCE_IMAGE, m, p, seed=AUTO_INPAINT_SEED)
+    save_full(f"k2_auto_inpaint_{q.replace(' ', '_')}.png", res)
+    imgs += [overlay_mask(SEG_SOURCE_IMAGE, m, (0, 200, 0)), res]
     labs += [f'mask "{q}"', f"auto-inpaint: {p[:60]}"]
 save_sheet("k2_auto_inpaint_search.png", imgs, labs, cols=2, cell=320)
 log("k2_seg", queries=SEG_QUERY_CANDIDATES, thresholds=THRESHOLDS, auto=AUTO_CANDIDATES)
