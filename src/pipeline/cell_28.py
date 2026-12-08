@@ -19,9 +19,9 @@ def create_manual_mask(size, box, shape="rectangle"):
 # TODO(agent): isi koordinat & alasan dari hasil eksplorasi yang BENAR-BENAR diamati (docs/DECISIONS.md).
 MASK_TRIALS = [
     # (label, box (x0, y0, x1, y1), bentuk, catatan hasil pengamatan)
-    ("Percobaan 1", (330, 230, 450, 320), "rectangle", "area terlalu kecil -> satelit tampak kecil/tidak jelas"),
-    ("Percobaan 2", (200, 140, 480, 360), "rectangle", "menimpa sebagian astronaut -> tubuh astronaut berubah"),
-    ("Percobaan 3 (final)", (255, 140, 500, 345), "rectangle", "pas: kanan astronaut, di atas permukaan bulan"),
+    ("Percobaan 1", (330, 230, 450, 320), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
+    ("Percobaan 2", (200, 140, 480, 360), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
+    ("Percobaan 3 (final)", (255, 140, 500, 345), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
 ]
 trial_masks = [create_manual_mask((W, H), box, shape) for _, box, shape, _ in MASK_TRIALS]
 show_images([overlay_mask(BASE_IMAGE, m) for m in trial_masks],
