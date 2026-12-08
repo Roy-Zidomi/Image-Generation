@@ -65,6 +65,12 @@ Template diperiksa dengan `nb_inspect.py`: Pipeline 51 sel, Streamlit 22 sel, bl
 |---|---|---|
 | 2026-12-08 | Repo git dibuat (`main`, remote `github.com/Roy-Zidomi/Image-Generation`), `core.autocrlf=false` khusus repo ini; commit bertahap berbahasa Inggris tanpa trailer kredit AI | Permintaan peserta; `autocrlf=true` bawaan Git for Windows bisa mengubah line ending notebook/markdown saat checkout |
 | 2026-12-08 | `.gitignore`: `.gitkeep` di `runs/*` ikut dilacak; `.ipynb_checkpoints/` & `*.log` diabaikan | Folder `runs/` tetap ada di clone baru; log/checkpoint bukan bagian kit |
+| 2026-12-08 | `src/pipeline/cell_28.py`: catatan default `MASK_TRIALS` diganti "belum diverifikasi …" (koordinat tetap) | Catatan lama berisi klaim hasil yang belum pernah dilihat (aturan jujur); catatan final ditulis dari hasil eksplorasi nyata |
+| 2026-12-08 | Eksplorasi: kandidat mask 3 → 6 (A/B/C + D kecil, E lebar menimpa astronaut, F latar depan) | Percobaan "gagal" di `MASK_TRIALS` final harus berasal dari hasil nyata seed 9 yang terlihat di sheet, dan run final mereproduksinya |
+| 2026-12-08 | Eksplorasi: semua kandidat juga disimpan resolusi penuh di `exploration/full/` (PNG; kanvas outpaint/zoom .jpg q92) | Thumbnail sheet terlalu kecil untuk menilai bingkai zoom out & detail refiner, dan untuk menyusun koordinat mask bila `PROMPT` berubah |
+| 2026-12-08 | Eksplorasi: sakelar `EXPLORE_K1_PROMPTS` (default `True`) | Bila HANDOFF B diperlukan, pencarian prompt K1 (± 5 menit) bisa dilewati — hemat waktu peserta |
+
+Cek T1.2 (8 Des 2026): seluruh prompt di `src/` + prompt demo Streamlit dihitung dengan `count_clip_tokens.py --backend bundled` → semua ≤ 75 token (terpanjang 33: P0 & negative prompt rubrik).
 
 ## §5 Hasil validasi akhir
 

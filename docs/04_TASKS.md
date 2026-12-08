@@ -24,10 +24,10 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 1 — Build notebook eksplorasi (integration test di GPU)
 
-- [ ] **T1.1 [A]** Review draf `src/pipeline/*.py` terhadap `03_TECH_SPEC.md` (signature, seed, model ID, rantai gambar). Perbaiki bila perlu — draf sudah lulus dry-run, jadi perubahan harus beralasan.
-- [ ] **T1.2 [A]** Cek token semua prompt: `python scripts/count_clip_tokens.py --file <daftar prompt>` (semua ≤75).
-- [ ] **T1.3 [A]** Build: `python scripts/build_notebook.py --template templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb --cells src/pipeline --overlay src/exploration --out runs/exploration/Exploration_BFGAI.ipynb --strict`
-- [ ] **T1.4 [A]** `python -m pytest -q tests` + `python scripts/validate_notebook.py runs/exploration/Exploration_BFGAI.ipynb --kind pipeline --stage pre` → 0 FAIL.
+- [x] **T1.1 [A]** Review draf `src/pipeline/*.py` terhadap `03_TECH_SPEC.md` (signature, seed, model ID, rantai gambar). Perbaiki bila perlu — draf sudah lulus dry-run, jadi perubahan harus beralasan.
+- [x] **T1.2 [A]** Cek token semua prompt: `python scripts/count_clip_tokens.py --file <daftar prompt>` (semua ≤75).
+- [x] **T1.3 [A]** Build: `python scripts/build_notebook.py --template templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb --cells src/pipeline --overlay src/exploration --out runs/exploration/Exploration_BFGAI.ipynb --strict`
+- [x] **T1.4 [A]** `python -m pytest -q tests` + `python scripts/validate_notebook.py runs/exploration/Exploration_BFGAI.ipynb --kind pipeline --stage pre` → 0 FAIL.
 - [ ] **T1.5 [A→U] HANDOFF A** — jalankan skill `/colab-handoff exploration`. User: upload `runs/exploration/Exploration_BFGAI.ipynb` ke Colab → T4 → Run all (± 20–30 menit) → simpan `exploration_outputs.zip` ke `runs/exploration/` (lihat `06_RUNBOOK_HANDOFF.md` §2).
 
 **Gate 1:** zip eksplorasi ada di `runs/exploration/`, notebook berjalan tanpa error di GPU (jika error → perbaiki → ulangi T1.3–T1.5).
