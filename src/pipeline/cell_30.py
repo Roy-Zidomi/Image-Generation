@@ -1,6 +1,10 @@
 INPAINT_SEED = 9   # wajib (rubrik)
-# TODO(agent): prompt final dipilih dari eksplorasi (docs/DECISIONS.md)
-INPAINT_PROMPT = "a broken satellite with cracked solar panels lying on the moon surface, debris, digital art"
+# TODO(agent): prompt & guidance final dipilih dari eksplorasi (docs/DECISIONS.md)
+# Gaya disamakan dengan gambar dasar (2D cartoon) agar satelit menyatu; CFG lebih tinggi agar objek baru benar-benar
+# muncul (run A: CFG 7.5 hanya menyambung latar di sekitar mask).
+INPAINT_PROMPT = ("a broken satellite with cracked solar panels lying on the moon surface, debris, "
+                  "2D digital art, cartoon illustration")
+INPAINT_GUIDANCE_SCALE = 12.0
 INPAINT_NEGATIVE_PROMPT = "blurry, low quality, distorted, deformed, text, watermark, frame, border"
 
 
@@ -45,8 +49,9 @@ def inpaint_engine(image, mask, prompt, negative_prompt=INPAINT_NEGATIVE_PROMPT,
 
 
 # Jalankan inpainting untuk setiap percobaan mask (bukti trial & error), semua dengan seed 9.
-trial_results = [inpaint_engine(BASE_IMAGE, m, INPAINT_PROMPT, seed=INPAINT_SEED) for m in trial_masks]
-show_images(trial_results, [f"{label} | seed {INPAINT_SEED}" for label, _, _, _ in MASK_TRIALS],
+trial_results = [inpaint_engine(BASE_IMAGE, m, INPAINT_PROMPT, seed=INPAINT_SEED, guidance_scale=INPAINT_GUIDANCE_SCALE)
+                 for m in trial_masks]
+show_images(trial_results, [f"{label} | seed {INPAINT_SEED} | CFG {INPAINT_GUIDANCE_SCALE}" for label, _, _, _ in MASK_TRIALS],
             cols=len(trial_results), suptitle="Hasil inpainting per percobaan mask")
 
 inpainted_manual = save_image(trial_results[-1], "k2_inpaint_manual.png")

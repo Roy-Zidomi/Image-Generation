@@ -14,14 +14,14 @@ def create_manual_mask(size, box, shape="rectangle"):
     return mask
 
 
-# Trial & error: koordinat dicoba bertahap. Target: area kosong di kanan astronaut, di atas tanah bulan,
-# tidak menutupi astronaut maupun Bumi.
+# Trial & error: koordinat dicoba bertahap. Target: area tanah kosong di kanan astronaut (astronaut x~115-262),
+# di bawah Bumi (kanan atas, y<~140) — tidak menutupi astronaut maupun Bumi.
 # TODO(agent): isi koordinat & alasan dari hasil eksplorasi yang BENAR-BENAR diamati (docs/DECISIONS.md).
 MASK_TRIALS = [
     # (label, box (x0, y0, x1, y1), bentuk, catatan hasil pengamatan)
-    ("Percobaan 1", (330, 230, 450, 320), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
-    ("Percobaan 2", (200, 140, 480, 360), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
-    ("Percobaan 3 (final)", (255, 140, 500, 345), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
+    ("Percobaan 1", (350, 250, 440, 320), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
+    ("Percobaan 2", (190, 160, 470, 380), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
+    ("Percobaan 3 (final)", (272, 150, 500, 340), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
 ]
 trial_masks = [create_manual_mask((W, H), box, shape) for _, box, shape, _ in MASK_TRIALS]
 show_images([overlay_mask(BASE_IMAGE, m) for m in trial_masks],

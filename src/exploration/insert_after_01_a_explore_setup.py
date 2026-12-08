@@ -7,8 +7,8 @@ EXPLORE_DIR = "exploration"
 FULL_DIR = os.path.join(EXPLORE_DIR, "full")   # kandidat resolusi penuh (detail, bingkai, koordinat mask)
 os.makedirs(FULL_DIR, exist_ok=True)
 EXPLORE_LOG = []
-# Run ulang (HANDOFF B) cukup mengeksplorasi ulang Kriteria 2: set False agar pencarian prompt K1 dilewati.
-EXPLORE_K1_PROMPTS = True
+# Run B (HANDOFF B): PROMPT K1 sudah dipilih dari run A -> pencarian prompt K1 dilewati, fokus Kriteria 2.
+EXPLORE_K1_PROMPTS = False
 
 
 def save_full(name, img):

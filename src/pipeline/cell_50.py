@@ -15,15 +15,20 @@ REFINER_SEED = 42
 BASE_STEPS = 25
 REFINER_STRENGTH = 0.3   # kecil: hanya memperhalus detail, komposisi dipertahankan
 REFINER_STEPS = 50       # langkah efektif img2img = int(REFINER_STEPS * REFINER_STRENGTH)
+REFINER_UPSCALE = 1.0    # >1: gambar Stage 1 diperbesar (LANCZOS) dulu agar refiner punya ruang menambah detail halus
 
 
 def generate_with_refiner(prompt, negative_prompt, seed, base_steps=25, guidance_scale=7.5,
-                          refiner_strength=0.3, refiner_steps=50):
+                          refiner_strength=0.3, refiner_steps=50, upscale=1.0):
     # Stage 1 — Base: StableDiffusionPipeline (seperti Kriteria 1)
     base_image = pipe(prompt=prompt, negative_prompt=negative_prompt, num_inference_steps=base_steps,
                       guidance_scale=guidance_scale, generator=make_generator(seed)).images[0]
     # Stage 2 — Refiner: StableDiffusionImg2ImgPipeline menyempurnakan gambar Stage 1
-    refined_image = refiner_pipe(prompt=prompt, negative_prompt=negative_prompt, image=base_image,
+    init_image = base_image
+    if upscale != 1.0:
+        w, h = base_image.size
+        init_image = base_image.resize((int(w * upscale) // 8 * 8, int(h * upscale) // 8 * 8), Image.LANCZOS)
+    refined_image = refiner_pipe(prompt=prompt, negative_prompt=negative_prompt, image=init_image,
                                  strength=refiner_strength, num_inference_steps=refiner_steps,
                                  guidance_scale=guidance_scale, generator=make_generator(seed)).images[0]
     return base_image, refined_image
@@ -36,14 +41,19 @@ def sharpness(img):
 
 
 base_img, refined_img = generate_with_refiner(REFINER_PROMPT, REFINER_NEGATIVE_PROMPT, REFINER_SEED, BASE_STEPS,
-                                              7.5, REFINER_STRENGTH, REFINER_STEPS)
+                                              7.5, REFINER_STRENGTH, REFINER_STEPS, REFINER_UPSCALE)
 save_image(base_img, "k2_refiner_before.png")
 save_image(refined_img, "k2_refiner_after.png")
 show_images([base_img, refined_img], ["Before (Base)", "After (Refiner)"], cols=2, size=6,
             suptitle=f"Base {BASE_STEPS} steps -> Refiner img2img strength {REFINER_STRENGTH}")
 
-CROP_BOX = (160, 96, 416, 352)   # zoom detail area yang sama pada kedua gambar
+CROP_BOX = (160, 96, 416, 352)   # zoom detail area yang sama pada kedua gambar (koordinat gambar Stage 1)
+scale = refined_img.size[0] / base_img.size[0]
+crop_after = tuple(int(v * scale) for v in CROP_BOX)
 show_images([base_img.crop(CROP_BOX).resize((512, 512), Image.LANCZOS),
-             refined_img.crop(CROP_BOX).resize((512, 512), Image.LANCZOS)],
-            [f"Detail Before (crop {CROP_BOX})", "Detail After (crop sama)"], cols=2, size=5)
-print(f"Ketajaman (variance of Laplacian): before={sharpness(base_img):.1f} | after={sharpness(refined_img):.1f}")
+             refined_img.crop(crop_after).resize((512, 512), Image.LANCZOS)],
+            [f"Detail Before (crop {CROP_BOX})", "Detail After (area yang sama)"], cols=2, size=5)
+# pembanding adil: ketajaman diukur pada resolusi yang sama
+base_cmp = base_img if base_img.size == refined_img.size else base_img.resize(refined_img.size, Image.LANCZOS)
+print(f"Ukuran: before={base_img.size} | after={refined_img.size}")
+print(f"Ketajaman (variance of Laplacian): before={sharpness(base_cmp):.1f} | after={sharpness(refined_img):.1f}")
