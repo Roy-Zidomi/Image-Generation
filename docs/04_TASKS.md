@@ -7,16 +7,16 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 0 — Kickoff & setup
 
-- [ ] **T0.1 [A]** Baca `CLAUDE.md`, `docs/01_PRD.md`, `docs/02_RUBRIC_MATRIX.md`, `docs/03_TECH_SPEC.md`, `reference/kriteria.md`. Lihat gambar di `reference/images/` & `reference/rubric_images/`.
-- [ ] **T0.2 [A→U]** Tanyakan dalam **satu** pesan (pakai AskUserQuestion bila ada):
+- [x] **T0.1 [A]** Baca `CLAUDE.md`, `docs/01_PRD.md`, `docs/02_RUBRIC_MATRIX.md`, `docs/03_TECH_SPEC.md`, `reference/kriteria.md`. Lihat gambar di `reference/images/` & `reference/rubric_images/`.
+- [x] **T0.2 [A→U]** Tanyakan dalam **satu** pesan (pakai AskUserQuestion bila ada):
   1. Nama untuk file (format `Nama-Lengkap`, tanpa spasi, mis. `Budi-Santoso`).
   2. Mode eksekusi: Colab T4 (default) / GPU lokal NVIDIA ≥12 GB / Kaggle.
   3. Sudah punya akun ngrok + authtoken? (jika belum: daftar gratis di dashboard.ngrok.com → *Your Authtoken*).
   4. OS untuk merekam layar (Windows/macOS/Linux).
   → Catat jawaban di `DECISIONS.md` §0.
-- [ ] **T0.3 [A]** Tooling lokal: `python -m venv .venv` → aktifkan → `pip install -r requirements-dev.txt` → `python -m pytest -q tests`.
+- [x] **T0.3 [A]** Tooling lokal: `python -m venv .venv` → aktifkan → `pip install -r requirements-dev.txt` → `python -m pytest -q tests`.
   **Selesai jika:** 29 test lulus (AppTest boleh *skip* bila streamlit tidak terpasang, tapi usahakan terpasang).
-- [ ] **T0.4 [A]** Pastikan template tidak berubah dari yang diasumsikan: `python scripts/nb_inspect.py templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb` (51 sel) dan Streamlit (22 sel; blank di sel 7, 9, 11). Jika peserta memberi template versi lain → perbarui `reference/template_cell_map.md` & pemetaan `src/` dulu.
+- [x] **T0.4 [A]** Pastikan template tidak berubah dari yang diasumsikan: `python scripts/nb_inspect.py templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb` (51 sel) dan Streamlit (22 sel; blank di sel 7, 9, 11). Jika peserta memberi template versi lain → perbarui `reference/template_cell_map.md` & pemetaan `src/` dulu.
 
 **Gate 0:** nama, mode eksekusi, kesiapan ngrok diketahui; semua test hijau.
 
