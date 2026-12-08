@@ -28,7 +28,7 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 - [x] **T1.2 [A]** Cek token semua prompt: `python scripts/count_clip_tokens.py --file <daftar prompt>` (semua ≤75).
 - [x] **T1.3 [A]** Build: `python scripts/build_notebook.py --template templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb --cells src/pipeline --overlay src/exploration --out runs/exploration/Exploration_BFGAI.ipynb --strict`
 - [x] **T1.4 [A]** `python -m pytest -q tests` + `python scripts/validate_notebook.py runs/exploration/Exploration_BFGAI.ipynb --kind pipeline --stage pre` → 0 FAIL.
-- [ ] **T1.5 [A→U] HANDOFF A** — jalankan skill `/colab-handoff exploration`. User: upload `runs/exploration/Exploration_BFGAI.ipynb` ke Colab → T4 → Run all (± 20–30 menit) → simpan `exploration_outputs.zip` ke `runs/exploration/` (lihat `06_RUNBOOK_HANDOFF.md` §2).
+- [x] **T1.5 [A→U] HANDOFF A** — jalankan skill `/colab-handoff exploration`. User: upload `runs/exploration/Exploration_BFGAI.ipynb` ke Colab → T4 → Run all (± 20–30 menit) → simpan `exploration_outputs.zip` ke `runs/exploration/` (lihat `06_RUNBOOK_HANDOFF.md` §2).
 
 **Gate 1:** zip eksplorasi ada di `runs/exploration/`, notebook berjalan tanpa error di GPU (jika error → perbaiki → ulangi T1.3–T1.5).
 
@@ -36,8 +36,8 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 2 — Analisis eksplorasi & keputusan parameter
 
-- [ ] **T2.1 [A]** Ekstrak zip ke `runs/exploration/run_A/`. Buka (Read) setiap contact sheet: `k1_prompt_P*.png`, `k2_base_image_grid.png`, `k2_inpaint_search.png`, `k2_seg_search.png`, `k2_auto_inpaint_search.png`, `k2_outpaint_search.png`, `k2_zoom_search.png`, `k2_refiner_search.png`.
-- [ ] **T2.2 [A]** K1: nilai tiap kandidat prompt dengan tabel skor di `DECISIONS.md` §1 (astronaut putih / bulan / Bumi di langit / 2D untuk simple / kualitas). Pilih `PROMPT` + (`ADV_GUIDANCE_SCALE`, `ADV_NUM_INFERENCE_STEPS`) yang membuat **kedua** gambar lulus V-01 & V-02. Bila tak ada yang lulus → buat kandidat baru (`07_PROMPTS.md` §4) dan ulangi eksplorasi K1.
+- [x] **T2.1 [A]** Ekstrak zip ke `runs/exploration/run_A/`. Buka (Read) setiap contact sheet: `k1_prompt_P*.png`, `k2_base_image_grid.png`, `k2_inpaint_search.png`, `k2_seg_search.png`, `k2_auto_inpaint_search.png`, `k2_outpaint_search.png`, `k2_zoom_search.png`, `k2_refiner_search.png`.
+- [x] **T2.2 [A]** K1: nilai tiap kandidat prompt dengan tabel skor di `DECISIONS.md` §1 (astronaut putih / bulan / Bumi di langit / 2D untuk simple / kualitas). Pilih `PROMPT` + (`ADV_GUIDANCE_SCALE`, `ADV_NUM_INFERENCE_STEPS`) yang membuat **kedua** gambar lulus V-01 & V-02. Bila tak ada yang lulus → buat kandidat baru (`07_PROMPTS.md` §4) dan ulangi eksplorasi K1.
 - [ ] **T2.3 [A]** K2: pilih box mask (pakai grid koordinat), prompt inpainting (seed 9 tetap), kueri CLIPSeg + threshold, prompt auto-inpaint, seed/strength outpainting, fill/strength/seed zoom out (**wajib tanpa bingkai**, V-13), prompt/strength refiner (V-14). Aturan memilih: `05_EXPERIMENT_PLAN.md` §3.
 - [ ] **T2.4 [A]** Tulis nilai terpilih ke konstanta sel di `src/pipeline/` (hapus komentar `TODO(agent)` yang sudah selesai). Isi `MASK_TRIALS` dengan 3 percobaan **nyata** dari sheet + catatan yang benar-benar terlihat.
 - [ ] **T2.5 [A]** Jika `PROMPT` berubah dari default run A → gambar dasar K2 berubah → koordinat mask tidak valid. Lakukan **HANDOFF B** (eksplorasi ulang, cukup sekali). Jika tidak berubah → lanjut.

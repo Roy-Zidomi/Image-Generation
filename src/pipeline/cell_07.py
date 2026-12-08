@@ -5,9 +5,9 @@ NEGATIVE_PROMPT = ("photorealistic, realistic, photograph, 3d render, messy, blu
 
 # Prompt dipakai SAMA PERSIS di generate_simple_image() dan generate_advanced_image().
 # Elemen kunci diletakkan di depan: astronaut + white spacesuit, moon surface, Earth in the sky, gaya 2D digital art.
-# TODO(agent): ganti dengan prompt terpilih dari eksplorasi (docs/07_PROMPTS.md, docs/DECISIONS.md).
-PROMPT = ("2D digital art illustration of an astronaut in a white spacesuit standing on the moon surface, "
-          "planet Earth in the starry black sky, flat vector style, clean lines")
+# Dipilih dari 8 kandidat eksplorasi (P4, seed 222): simple & advanced memuat keempat elemen (docs/DECISIONS.md §1).
+PROMPT = ("astronaut in a white spacesuit on the moon surface with craters, planet Earth in the night sky, "
+          "2D digital art, cartoon illustration, vibrant colors")
 
 n_tokens = count_prompt_tokens(PROMPT)
 print(f"Jumlah token prompt: {n_tokens}/75")

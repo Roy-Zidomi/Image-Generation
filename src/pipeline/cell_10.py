@@ -1,5 +1,6 @@
 # Hyperparameter tambahan (prompt, negative prompt & seed tetap sama dengan generate_simple_image)
-# TODO(agent): nilai final dipilih dari eksplorasi (docs/DECISIONS.md).
+# Dipilih dari eksplorasi (cfg/steps 7.5/30, 9/40, 11/50 untuk prompt P4): 9.0/40 paling bersih — komposisi
+# selaras dengan simple, tanpa kaki yang menyatu dengan tanah (11/50) atau bercak gelap di tanah (7.5/30).
 ADV_GUIDANCE_SCALE = 9.0
 ADV_NUM_INFERENCE_STEPS = 40
 

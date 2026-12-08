@@ -17,13 +17,20 @@ Template diperiksa dengan `nb_inspect.py`: Pipeline 51 sel, Streamlit 22 sel, bl
 
 ## §1 Kriteria 1 — pemilihan prompt (sumber: `runs/exploration/run_*/k1_prompt_P*.png`)
 
+Sumber: `runs/exploration/run_A/k1_prompt_P0..P7.png` + resolusi penuh `run_A/full/k1_P*_*.png` (run A, Colab T4, seed 222, 8 Des 2026).
+
 | Kandidat | Simple: astronaut putih | bulan | Bumi | 2D | Advanced (cfg, steps) terbaik: 3 elemen? | Catatan |
 |---|---|---|---|---|---|---|
-| P0 | | | | | | |
-| P1 | | | | | | |
-| … | | | | | | |
+| P0 | ✗ (celana kuning) | ✗ (piringan bulan ungu di belakang, tanpa permukaan) | ✗ (hanya bulan sabit; Bumi kecil baru muncul di adv 9/40) | ✓ | ✗ (semua adv baju kuning, tanpa tanah) | astronaut menutupi tengah gambar |
+| P1 | ✓ | ✗ (berdiri di planet oranye kecil) | ✗ | ✓ | ✗ (7.5/30 baju kuning) | langit ungu, banyak bulan kuning |
+| P2 | ✓ | ✗ (planet oranye + piringan ungu) | ✗ (bola kecil hijau-kuning kanan atas, tidak jelas Bumi) | ✓ | ✗ | 9/40 astronaut melayang |
+| P3 | ✓ | ✗ (planet oranye) | ✗ | ✓ | ✗ | langit ungu + bulan kuning |
+| **P4** | ✓ | ✓ (bukit pasir krem-oranye, seperti `ref_k1_simple`) | ✓ (kanan atas) | ✓ (kartun datar, outline) | ✓ semua (7.5/30, 9/40, 11/50) | komposisi hampir sama dengan referensi simple |
+| P5 | ✗ (baju kuning) | ✗ | ✗ (adv: Bumi hanya pantulan di visor) | ✓ | ✗ | |
+| P6 | ✓ | ✓ | ✓ | ⚠ semi-realistis (tekstur tanah seperti foto) | ✓ semua | paling mirip `ref_k1_advanced`, tetapi simple berisiko gagal syarat "ilustrasi 2D" |
+| P7 | ✗ (baju kuning) | ✗ (piringan magenta) | ✓ kecil (kanan atas) | ✓ | ✗ | gaya buku anak |
 
-**Terpilih:** `PROMPT = "…"` · `ADV_GUIDANCE_SCALE = …` · `ADV_NUM_INFERENCE_STEPS = …` · alasan: …
+**Terpilih:** `PROMPT = "astronaut in a white spacesuit on the moon surface with craters, planet Earth in the night sky, 2D digital art, cartoon illustration, vibrant colors"` (P4, 31 token) · `ADV_GUIDANCE_SCALE = 9.0` · `ADV_NUM_INFERENCE_STEPS = 40` · alasan: satu-satunya kandidat yang simple-nya jelas ilustrasi 2D **dan** memuat astronaut putih + permukaan bulan + Bumi; adv 9/40 paling bersih (7.5/30: bercak gelap di tanah + astronaut memegang cakram; 11/50: kaki menyatu dengan tanah), komposisi selaras dengan simple (`run_A/full/k1_P4_adv_cfg9.0_st40.png`). Karena `PROMPT` berubah dari default run A (P0) → gambar dasar K2 berubah → **HANDOFF B** (T2.5).
 
 ## §2 Kriteria 2 — parameter
 
@@ -69,6 +76,9 @@ Template diperiksa dengan `nb_inspect.py`: Pipeline 51 sel, Streamlit 22 sel, bl
 | 2026-12-08 | Eksplorasi: kandidat mask 3 → 6 (A/B/C + D kecil, E lebar menimpa astronaut, F latar depan) | Percobaan "gagal" di `MASK_TRIALS` final harus berasal dari hasil nyata seed 9 yang terlihat di sheet, dan run final mereproduksinya |
 | 2026-12-08 | Eksplorasi: semua kandidat juga disimpan resolusi penuh di `exploration/full/` (PNG; kanvas outpaint/zoom .jpg q92) | Thumbnail sheet terlalu kecil untuk menilai bingkai zoom out & detail refiner, dan untuk menyusun koordinat mask bila `PROMPT` berubah |
 | 2026-12-08 | Eksplorasi: sakelar `EXPLORE_K1_PROMPTS` (default `True`) | Bila HANDOFF B diperlukan, pencarian prompt K1 (± 5 menit) bisa dilewati — hemat waktu peserta |
+| 2026-12-08 | **Bug CLIPSeg (run A): mask 0% untuk semua kueri & threshold** (`run_A/k2_seg_search.png`). Akar masalah: CLIPSeg dilatih pada foto; pada ilustrasi 2D kueri pendek memberi logit negatif di semua piksel ("the planet earth": puncak −3.75 → sigmoid 0.02), threshold absolut 0.3–0.5 tidak pernah terlewati. Direproduksi lokal di CPU (venv terpisah, torch CPU) dengan transformers 4.57.1 dan 5.27.0 → logit identik (bukan regresi library; eager = sdpa; foto COCO "a cat" +3.16). Perbaikan `cell_35`: kueri deskriptif ("a blue planet" puncak 0.96 → Bumi ±7%; "an astronaut in a white spacesuit" 0.97 → ±12%, diuji pada `k1_P4_adv_cfg9.0_st40.png`) + normalisasi heatmap relatif (`relative=True`) + skor puncak dicetak. Fake CLIPSeg di `tests/fakes.py` kini meniru logit negatif nyata + tes regresi `test_segment_mask_survives_low_clipseg_scores` (kode lama terbukti gagal: "mask otomatis tidak boleh kosong") | Aturan 8: cari akar masalah, perbaiki di `src/`, tambah tes; fake lama (blob logit positif) membuat bug lolos dry-run |
+| 2026-12-08 | Inpainting run A (gambar dasar P0): tidak ada satelit di 18 kombinasi (6 mask × 3 prompt, CFG 7.5) — model hanya menyambung astronaut/piringan bulan di sekitar mask (`run_A/k2_inpaint_search.png`). Run B: 6 mask baru untuk gambar dasar P4 (koordinat dari grid `run_A/full/k1_P4_adv_cfg9.0_st40.png`: astronaut x≈115–262, Bumi x≈340–512 y≤140), 3 prompt bergaya 2D cartoon, CFG 7.5 vs 12 (`INPAINT_GUIDANCE_SCALE` baru di `cell_30`) | Gambar dasar P4 punya ruang tanah kosong di kanan astronaut seperti referensi; CFG tinggi memperkuat kepatuhan pada prompt |
+| 2026-12-08 | Refiner: parameter opsional `upscale` (`REFINER_UPSCALE`, default 1.0 = perilaku lama) di `generate_with_refiner`; crop detail & skor ketajaman kini dihitung pada resolusi yang sama. Run B menguji base 25/15 langkah × strength 0.3/0.4 × upscale 1.0/1.5 | Run A (`run_A/k2_refiner_search.png`): pada ukuran sama, refiner 0.2–0.4 hanya mengubah sedikit (kacamata muncul, skor ketajaman 1051 → 916–986), belum jelas "lebih detail" |
 
 Cek T1.2 (8 Des 2026): seluruh prompt di `src/` + prompt demo Streamlit dihitung dengan `count_clip_tokens.py --backend bundled` → semua ≤ 75 token (terpanjang 33: P0 & negative prompt rubrik).
 
