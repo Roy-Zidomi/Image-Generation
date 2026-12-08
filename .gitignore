@@ -5,4 +5,7 @@ runs/exploration/*
 runs/final/*
 runs/video/*
 !runs/**/README.md
+!runs/**/.gitkeep
 submission/*.zip
+.ipynb_checkpoints/
+*.log
