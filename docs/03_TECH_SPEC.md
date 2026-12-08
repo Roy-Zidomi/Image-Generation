@@ -71,7 +71,7 @@ Konvensi: setiap sel menaruh **konstanta yang bisa di-tuning di bagian atas** (h
 | 28 | `BASE_IMAGE = advanced_image`; `create_manual_mask(size, box, shape)`; `MASK_TRIALS` (≥3 percobaan + catatan hasil); overlay | **`manual_mask`**, `trial_masks` |
 | 30 | `inpaint_engine(image, mask, prompt, negative_prompt, seed=9, num_inference_steps=50, guidance_scale=7.5, strength=1.0, preserve_unmasked=True)`; jalankan untuk tiap percobaan (bukti trial & error); hasil final | **`inpainted_manual`** |
 | 33 | CLIPSeg processor + model | `seg_processor`, `seg_model` |
-| 35 | `segment_mask(image, text_query, threshold, dilate)` → (mask, heatmap); bandingkan beberapa kueri; pilih `SEG_TARGET` | **`auto_mask`** |
+| 35 | `segment_mask(image, text_query, threshold, dilate, relative=True)` → (mask, heatmap, skor puncak); bandingkan beberapa kueri; pilih `SEG_TARGET` | **`auto_mask`** |
 | 37 | `inpaint_engine(inpainted_manual, auto_mask, AUTO_INPAINT_PROMPT, seed=9)` | **`inpainted_auto`** |
 | 41 | `expand_canvas(image, left, top, right, bottom, overlap, fill)` + `prepare_outpainting(image, direction, expand_pixels, overlap, fill)`; demo 4 arah; kanvas kanan +256 | `outpaint_canvas`, `outpaint_mask` |
 | 43 | outpainting via `inpaint_engine` (prompt + bendera, negative anti-frame) | **`outpainted`** (768×512) |
@@ -90,7 +90,8 @@ Konvensi: setiap sel menaruh **konstanta yang bisa di-tuning di bagian atas** (h
 
 **Manual mask (trial & error)** — gunakan `k2_base_image_grid.png` (grid koordinat 64 px dari notebook eksplorasi) untuk memilih box. Target: ruang kosong di samping astronaut, di atas tanah, tidak menimpa astronaut/Bumi. Simpan 3 percobaan nyata beserta alasan yang **teramati** di `MASK_TRIALS`.
 
-**CLIPSeg** — `processor(text=[q], images=[img], padding=True, return_tensors="pt")` → `logits` (ambil `[0]` bila 3 dimensi) → `sigmoid` → resize bilinear ke ukuran gambar → threshold (0.3–0.5) → `MaxFilter` (dilasi ~15 px). Kueri bawaan: "the planet earth" (menjaga elemen Bumi tetap ada untuk tahap berikutnya). Alternatif: "the starry sky" (nebula), "the helmet visor".
+**CLIPSeg** — `processor(text=[q], images=[img], padding=True, return_tensors="pt")` → `logits` (ambil `[0]` bila 3 dimensi) → `sigmoid` → **normalisasi min-max per gambar** (`relative=True`) → resize bilinear ke ukuran gambar → threshold relatif (0.4–0.6) → `MaxFilter` (dilasi ~15 px). Skor puncak sigmoid ikut dikembalikan & dicetak sebagai indikator keyakinan.
+Alasan (run A, 8 Des 2026): CLIPSeg dilatih pada foto; pada ilustrasi 2D kueri pendek ("the planet earth", "the astronaut") memberi logit negatif di semua piksel (puncak −3.75 → sigmoid 0.02) sehingga threshold absolut 0.3–0.5 = mask 0% untuk semua kueri. Direproduksi di CPU dengan transformers 4.57.1 **dan** 5.27.0 (logit identik → bukan regresi library; foto COCO "a cat" memberi +3.16). Kueri deskriptif sesuai tampilan memberi puncak > 0.9: "a blue planet" (Bumi, ±7%), "an astronaut in a white spacesuit" (±12%). Kueri bawaan: "a blue planet" (Bumi tetap ada untuk tahap berikutnya). Hindari "the brown moon"/"the sand dunes" (menutup tanah). Catatan lokal: transformers 5.27 mengaktifkan *hub kernels* secara default (`USE_HUB_KERNELS`); di Windows dengan Application Control paket `kernels` diblokir → debug lokal pakai `USE_HUB_KERNELS=NO`.
 
 **Outpainting (`expand_canvas`)** — area baru diisi *prior* warna: `np.pad(mode="edge")` (perpanjangan piksel tepi) → Gaussian blur → noise σ≈10 → gambar asli ditempel persis. Mask putih = area baru **+ overlap 24 px** ke dalam gambar asli di sisi yang diperluas (sambungan dibuat ulang). Pilihan `fill`: `edge` (default), `reflect`, `blur` (cara template Streamlit), `gray`.
 

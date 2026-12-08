@@ -72,7 +72,7 @@ python scripts/package_submission.py --name <Nama>
 - Versi terkunci & teruji: diffusers 0.43.0, transformers 5.27.0, accelerate 1.16.0, streamlit 1.68.0, pyngrok 9.1.5, streamlit_drawable_canvas 0.8.0 (Python ≥ 3.11).
 - `StableDiffusionInpaintPipeline` default output 512×512 → **selalu oper `height`/`width`** (kalau tidak, kanvas outpainting gepeng).
 - `streamlit_drawable_canvas==0.8.0` mengirim background inline (tanpa `image_to_url`) → aman lewat ngrok; Streamlit 1.68 masih melayani component v1. `use_container_width` di 1.68 hanya warning console.
-- CLIPSeg (transformers 5.x) mengembalikan logits `(B, 352, 352)`.
+- CLIPSeg (transformers 5.x) mengembalikan logits `(B, 352, 352)`. Pada ilustrasi 2D skornya rendah (sigmoid < 0.03 untuk kueri pendek) → pakai kueri deskriptif ("a blue planet") + normalisasi heatmap relatif (`segment_mask(..., relative=True)`), lihat `03_TECH_SPEC` §3.1.
 - Scheduler config SD 1.5 memuat `clip_sample=false`; diffusers mempertahankannya saat `from_config` (DDIM aman).
 - Di notebook Streamlit **jangan Run all** — sel terakhir `ngrok.kill()` menutup tunnel. Pakai *Run before* lalu jalankan sel terakhir setelah merekam.
 - Zoom out ditolak bila tampak **berbingkai** (`reference/rubric_images/rubric_k2_zoom_out_NOT_ACCEPTED_frame.png`).

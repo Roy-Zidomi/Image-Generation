@@ -262,8 +262,11 @@ class CLIPSegForImageSegmentation:
         return self
 
     def __call__(self, **inputs):
+        # Mimics the REAL behaviour on 2D illustrations (run A on a T4, reproduced on CPU with transformers 4.57 and
+        # 5.27): logits are negative everywhere (peak about -3.75, sigmoid about 0.02); the object only shows up as a
+        # relative bump. A fixed absolute threshold therefore yields an empty mask.
         yy, xx = np.mgrid[0:352, 0:352]
-        blob = np.exp(-(((xx - 270) ** 2 + (yy - 80) ** 2) / (2 * 40.0 ** 2))) * 8 - 4   # a round "planet" top-right
+        blob = np.exp(-(((xx - 270) ** 2 + (yy - 80) ** 2) / (2 * 40.0 ** 2))) * 4.5 - 8.25   # "planet" top-right
         return types.SimpleNamespace(logits=FakeTensor(blob[None, ...]))   # (1, 352, 352) like transformers 5.x
 
 
