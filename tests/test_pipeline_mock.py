@@ -94,38 +94,71 @@ def test_final_notebook_dry_run(tmp_path, monkeypatch):
     assert {"k1_simple_image.png", "k2_inpaint_manual.png", "k2_zoom_out.png", "k2_refiner_after.png"} <= set(os.listdir(out_dir))
 
 
-@pytest.mark.parametrize("explore_k1", [False, True])
-def test_exploration_notebook_dry_run(tmp_path, monkeypatch, explore_k1):
+EXPLORE_FLAGS = ["EXPLORE_K1_PROMPTS", "EXPLORE_INPAINT", "EXPLORE_SEG", "EXPLORE_REFINER"]
+
+
+@pytest.mark.parametrize("all_searches", [False, True], ids=["as-built", "all-searches"])
+def test_exploration_notebook_dry_run(tmp_path, monkeypatch, all_searches):
     import json
     nb = build(tmp_path, overlay=True)
     data = json.load(open(nb, encoding="utf-8"))
-    flag = [c for c in data["cells"]
-            if c.get("metadata", {}).get("bfgai", {}).get("file") == "insert_after_01_a_explore_setup.py"]
-    assert len(flag) == 1
-    src = "".join(flag[0]["source"])
-    flag[0]["source"] = src.replace(f"EXPLORE_K1_PROMPTS = {not explore_k1}", f"EXPLORE_K1_PROMPTS = {explore_k1}")
-    json.dump(data, open(nb, "w", encoding="utf-8"))
+    setup = [c for c in data["cells"]
+             if c.get("metadata", {}).get("bfgai", {}).get("file") == "insert_after_01_a_explore_setup.py"]
+    assert len(setup) == 1
+    src = "".join(setup[0]["source"])
+    if all_searches:
+        for flag in EXPLORE_FLAGS:
+            assert f"{flag} = False" in src or f"{flag} = True" in src, flag
+            src = src.replace(f"{flag} = False", f"{flag} = True")
+        setup[0]["source"] = src
+        json.dump(data, open(nb, "w", encoding="utf-8"))
     ns = runner.run(nb, workdir=str(tmp_path / "work"), monkeypatch=monkeypatch, verbose=False)
-    assert ns["EXPLORE_K1_PROMPTS"] is explore_k1
+    on = {flag: ns[flag] for flag in EXPLORE_FLAGS}
+    if all_searches:
+        assert all(on.values()), on
     exp = os.path.join(ns["__workdir__"], "exploration")
     names = set(os.listdir(exp))
-    for f in ["k2_base_image_grid.png", "k2_inpaint_search.png", "k2_seg_search.png",
-              "k2_auto_inpaint_search.png", "k2_outpaint_search.png", "k2_zoom_search.png",
-              "k2_refiner_search.png", "exploration_log.json"]:
-        assert f in names, f
     full = set(os.listdir(os.path.join(exp, "full")))
-    for f in ["k2_inpaint_maskA_J0_g7.5.png", "k2_inpaint_maskF_J2_g12.0.png", "k2_auto_inpaint_E0_a_blue_planet.png",
-              "k2_auto_inpaint_E3_the_black_sky.png", "k2_outpaint_seed9_st1.0.jpg", "k2_zoom_edge_st0.92_seed77.jpg",
-              "k2_refiner_R0_base25.png", "k2_refiner_R0_base15.png", "k2_refiner_R1_b25_s0.4_x1.5.png"]:
+
+    # always: coordinate grid + the full outpaint -> zoom out chain (each outpaint candidate is zoomed out)
+    for f in ["k2_base_image_grid.png", "k2_outpaint_search.png", "k2_zoom_search.png", "exploration_log.json"]:
+        assert f in names, f
+    n_out = len(ns["OUT_PROMPT_CANDIDATES"]) * len(ns["OUT_SEEDS"]) * len(ns["OUT_STRENGTHS"])
+    assert len(ns["OUT_CANDIDATES"]) == n_out >= 8
+    for f in ["k2_outpaint_O0_seed9_st1.0.jpg", "k2_outpaint_O1_seed123_st0.92.jpg",
+              "k2_zoom_O0_seed9_st1.0_edge_st0.95_seed9.jpg", "k2_zoom_O1_seed123_st0.92_edge_st0.95_seed9.jpg"]:
         assert f in full, f
-    k1 = {"k1_P0_simple.png", "k1_P7_adv_cfg11.0_st50.png"}
-    assert (k1 <= full) is explore_k1 and ("k1_prompt_P0.png" in names) is explore_k1
+    assert sum(f.startswith("k2_zoom_O") for f in full) == n_out * len(ns["ZOOM_CONFIGS"])
+
+    # optional searches follow their flags
+    optional = {
+        "EXPLORE_K1_PROMPTS": ({"k1_prompt_P0.png"}, {"k1_P0_simple.png", "k1_P7_adv_cfg11.0_st50.png"}),
+        "EXPLORE_INPAINT": ({"k2_inpaint_search.png"}, {"k2_inpaint_maskA_J0_g7.5.png", "k2_inpaint_maskF_J2_g12.0.png"}),
+        "EXPLORE_SEG": ({"k2_seg_search.png", "k2_auto_inpaint_search.png"},
+                        {"k2_auto_inpaint_E0_a_blue_planet.png", "k2_auto_inpaint_E3_the_black_sky.png"}),
+        "EXPLORE_REFINER": ({"k2_refiner_search.png"},
+                            {"k2_refiner_R0_base25.png", "k2_refiner_R1_base15.png", "k2_refiner_R1_b25_s0.4_x1.5.png"}),
+    }
+    for flag, (sheets, files) in optional.items():
+        assert (sheets <= names) is on[flag], flag
+        assert (files <= full) is on[flag], flag
+        if not on[flag]:
+            assert not (sheets & names) and not (files & full), flag
+
+    # every final constant must be one of the explored candidates (so notes/claims come from real results)
     assert len(ns["MASK_CANDIDATES"]) >= 6, "kandidat mask harus beragam untuk bahan trial & error"
-    # the final cells' trial masks must be among the explored candidates (so their notes come from real results)
     explored = {box for _, box, _ in ns["MASK_CANDIDATES"]}
     assert {box for _, box, _, _ in ns["MASK_TRIALS"]} <= explored
+    assert len(ns["MASK_TRIALS"]) >= 3
     assert ns["INPAINT_PROMPT"] in ns["INPAINT_PROMPT_CANDIDATES"]
     assert ns["INPAINT_GUIDANCE_SCALE"] in ns["INPAINT_GUIDANCE_CANDIDATES"]
+    assert ns["SEG_TARGET"] in ns["SEG_QUERY_CANDIDATES"] and ns["SEG_THRESHOLD"] in ns["THRESHOLDS"]
+    assert (ns["SEG_TARGET"], ns["AUTO_INPAINT_PROMPT"]) in ns["AUTO_CANDIDATES"]
+    assert (ns["OUTPAINT_PROMPT"], ns["OUTPAINT_NEGATIVE_PROMPT"]) in ns["OUT_PROMPT_CANDIDATES"]
+    assert ns["OUTPAINT_SEED"] in ns["OUT_SEEDS"] and ns["OUTPAINT_STRENGTH"] in ns["OUT_STRENGTHS"]
+    assert (ns["ZOOM_FILL"], ns["ZOOM_STRENGTH"], ns["ZOOM_SEED"]) in ns["ZOOM_CONFIGS"]
+    assert ns["REFINER_PROMPT"] in ns["REFINER_PROMPTS"]
+    assert (ns["BASE_STEPS"], ns["REFINER_STRENGTH"], ns["REFINER_UPSCALE"]) in ns["REFINER_VARIANTS"]
     assert os.path.exists(os.path.join(ns["__workdir__"], "exploration_outputs.zip"))
 
 

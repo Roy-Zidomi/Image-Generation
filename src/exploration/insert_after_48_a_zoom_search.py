@@ -1,15 +1,13 @@
-# [EKSPLORASI] Kriteria 2 — zoom out: fill x strength x seed. Cari yang TANPA efek bingkai.
-ZOOM_FILLS = ["edge", "blur"]
-ZOOM_STRENGTHS = [1.0, 0.92]
-ZOOM_SEEDS = [9, 21, 77]
+# [EKSPLORASI] Kriteria 2 — zoom out pada SETIAP kandidat outpainting (rantai lengkap persis seperti run final).
+# Run B: konfigurasi final (fill edge, strength 0.95, seed 9) memberi zoom out tanpa bingkai yang menyambung ke semua
+# sisi (run_B/outputs/k2_zoom_out.png). Di sini dicek apakah tetap bersih untuk tiap kandidat outpainting.
+ZOOM_CONFIGS = [("edge", 0.95, 9)]   # (fill, strength, seed)
 imgs, labs = [], []
-for fill in ZOOM_FILLS:
-    zc, zm = prepare_zoom_out(ZOOM_SOURCE, ZOOM_EXPAND, ZOOM_OVERLAP, fill, ZOOM_MAX_SIDE)
-    for st in ZOOM_STRENGTHS:
-        for s in ZOOM_SEEDS:
-            imgs.append(save_full(f"k2_zoom_{fill}_st{st}_seed{s}.jpg",
-                                  inpaint_engine(zc, zm, ZOOM_PROMPT, negative_prompt=ZOOM_NEGATIVE_PROMPT,
-                                                 seed=s, strength=st)))
-            labs.append(f"zoom fill={fill} | strength {st} | seed {s}")
-save_sheet("k2_zoom_search.png", imgs, labs, cols=len(ZOOM_SEEDS), cell=400)
-log("k2_zoom", fills=ZOOM_FILLS, strengths=ZOOM_STRENGTHS, seeds=ZOOM_SEEDS, prompt=ZOOM_PROMPT)
+for cid, out_img in OUT_CANDIDATES:
+    for fill, zst, zs in ZOOM_CONFIGS:
+        zc, zm = prepare_zoom_out(out_img, ZOOM_EXPAND, ZOOM_OVERLAP, fill, ZOOM_MAX_SIDE)
+        z = inpaint_engine(zc, zm, ZOOM_PROMPT, negative_prompt=ZOOM_NEGATIVE_PROMPT, seed=zs, strength=zst)
+        imgs += [out_img, save_full(f"k2_zoom_{cid}_{fill}_st{zst}_seed{zs}.jpg", z)]
+        labs += [f"outpaint {cid}", f"zoom {fill} st{zst} seed{zs} <- {cid}"]
+save_sheet("k2_zoom_search.png", imgs, labs, cols=4, cell=400)
+log("k2_zoom", configs=ZOOM_CONFIGS, prompt=ZOOM_PROMPT, outpaint_candidates=[cid for cid, _ in OUT_CANDIDATES])

@@ -7,8 +7,12 @@ EXPLORE_DIR = "exploration"
 FULL_DIR = os.path.join(EXPLORE_DIR, "full")   # kandidat resolusi penuh (detail, bingkai, koordinat mask)
 os.makedirs(FULL_DIR, exist_ok=True)
 EXPLORE_LOG = []
-# Run B (HANDOFF B): PROMPT K1 sudah dipilih dari run A -> pencarian prompt K1 dilewati, fokus Kriteria 2.
+# Run B2 (gladi resik rantai final): PROMPT K1 (run A), inpainting, CLIPSeg, auto-inpaint & refiner (run B) sudah
+# diputuskan (docs/DECISIONS.md §1-§2) -> pencariannya dilewati. Fokus: outpainting + zoom out pada gambar final.
 EXPLORE_K1_PROMPTS = False
+EXPLORE_INPAINT = False
+EXPLORE_SEG = False
+EXPLORE_REFINER = False
 
 
 def save_full(name, img):
