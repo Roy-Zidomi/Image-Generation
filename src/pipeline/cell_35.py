@@ -4,7 +4,8 @@ SEG_SOURCE_IMAGE = inpainted_manual   # wajib: gambar hasil inpainting manual (l
 # tampilan objek ("a blue planet") memberi skor puncak > 0.9. Karena itu: (1) kueri deskriptif, (2) heatmap
 # dinormalisasi relatif (min-max) sebelum di-threshold agar mask tidak pernah kosong; skor puncak tetap dicetak
 # sebagai indikator keyakinan model.
-# TODO(agent): target/threshold final dari eksplorasi (docs/DECISIONS.md).
+# Eksplorasi (GPU T4): "a blue planet" skor puncak 0.94 -> mask rapi tepat di Bumi (7.0-7.6% gambar pada threshold
+# relatif 0.4-0.6); "the planet earth" puncak 0.00 dan "a broken satellite" justru menandai astronaut (docs/DECISIONS.md §2).
 SEG_QUERIES = ["a blue planet", "an astronaut in a white spacesuit", "a broken satellite"]
 SEG_TARGET = "a blue planet"   # Bumi di kanan atas
 SEG_THRESHOLD = 0.50   # relatif terhadap rentang heatmap (0 = minimum, 1 = puncak)

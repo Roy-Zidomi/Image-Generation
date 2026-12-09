@@ -38,9 +38,9 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 - [x] **T2.1 [A]** Ekstrak zip ke `runs/exploration/run_A/`. Buka (Read) setiap contact sheet: `k1_prompt_P*.png`, `k2_base_image_grid.png`, `k2_inpaint_search.png`, `k2_seg_search.png`, `k2_auto_inpaint_search.png`, `k2_outpaint_search.png`, `k2_zoom_search.png`, `k2_refiner_search.png`.
 - [x] **T2.2 [A]** K1: nilai tiap kandidat prompt dengan tabel skor di `DECISIONS.md` §1 (astronaut putih / bulan / Bumi di langit / 2D untuk simple / kualitas). Pilih `PROMPT` + (`ADV_GUIDANCE_SCALE`, `ADV_NUM_INFERENCE_STEPS`) yang membuat **kedua** gambar lulus V-01 & V-02. Bila tak ada yang lulus → buat kandidat baru (`07_PROMPTS.md` §4) dan ulangi eksplorasi K1.
-- [ ] **T2.3 [A]** K2: pilih box mask (pakai grid koordinat), prompt inpainting (seed 9 tetap), kueri CLIPSeg + threshold, prompt auto-inpaint, seed/strength outpainting, fill/strength/seed zoom out (**wajib tanpa bingkai**, V-13), prompt/strength refiner (V-14). Aturan memilih: `05_EXPERIMENT_PLAN.md` §3.
-- [ ] **T2.4 [A]** Tulis nilai terpilih ke konstanta sel di `src/pipeline/` (hapus komentar `TODO(agent)` yang sudah selesai). Isi `MASK_TRIALS` dengan 3 percobaan **nyata** dari sheet + catatan yang benar-benar terlihat.
-- [ ] **T2.5 [A]** Jika `PROMPT` berubah dari default run A → gambar dasar K2 berubah → koordinat mask tidak valid. Lakukan **HANDOFF B** (eksplorasi ulang, cukup sekali). Jika tidak berubah → lanjut.
+- [ ] **T2.3 [A]** K2: pilih box mask (pakai grid koordinat), prompt inpainting (seed 9 tetap), kueri CLIPSeg + threshold, prompt auto-inpaint, seed/strength outpainting, fill/strength/seed zoom out (**wajib tanpa bingkai**, V-13), prompt/strength refiner (V-14). Aturan memilih: `05_EXPERIMENT_PLAN.md` §3. — *Progres 9 Des: mask/prompt/CFG inpainting, CLIPSeg, auto-inpaint, refiner diputuskan dari run B; outpaint & zoom menunggu run B2 (gladi resik rantai final, DECISIONS §4).*
+- [ ] **T2.4 [A]** Tulis nilai terpilih ke konstanta sel di `src/pipeline/` (hapus komentar `TODO(agent)` yang sudah selesai). Isi `MASK_TRIALS` dengan 3 percobaan **nyata** dari sheet + catatan yang benar-benar terlihat. — *Progres 9 Des: selesai kecuali `cell_43` (outpaint) & `cell_48` (zoom).*
+- [x] **T2.5 [A]** Jika `PROMPT` berubah dari default run A → gambar dasar K2 berubah → koordinat mask tidak valid. Lakukan **HANDOFF B** (eksplorasi ulang, cukup sekali). Jika tidak berubah → lanjut.
 
 **Gate 2:** semua konstanta final terisi & tercatat di `DECISIONS.md` dengan alasan visual.
 

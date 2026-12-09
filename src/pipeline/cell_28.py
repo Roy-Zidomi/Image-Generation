@@ -14,14 +14,19 @@ def create_manual_mask(size, box, shape="rectangle"):
     return mask
 
 
-# Trial & error: koordinat dicoba bertahap. Target: area tanah kosong di kanan astronaut (astronaut x~115-262),
-# di bawah Bumi (kanan atas, y<~140) — tidak menutupi astronaut maupun Bumi.
-# TODO(agent): isi koordinat & alasan dari hasil eksplorasi yang BENAR-BENAR diamati (docs/DECISIONS.md).
+# Trial & error: koordinat dicoba bertahap dengan prompt, CFG, dan seed 9 yang sama (hasil tiap percobaan ditampilkan
+# di sel berikutnya). Target: tanah kosong di kanan astronaut (x~115-262) tanpa menyentuh Bumi (kanan atas, y<~150).
+# Catatan = hasil yang benar-benar terlihat saat eksplorasi (docs/DECISIONS.md §2).
 MASK_TRIALS = [
     # (label, box (x0, y0, x1, y1), bentuk, catatan hasil pengamatan)
-    ("Percobaan 1", (350, 250, 440, 320), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
-    ("Percobaan 2", (190, 160, 470, 380), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
-    ("Percobaan 3 (final)", (272, 150, 500, 340), "rectangle", "belum diverifikasi (diisi setelah melihat hasil eksplorasi)"),
+    ("Percobaan 1", (350, 250, 440, 320), "rectangle",
+     "terlalu kecil (2.5% gambar): satelit tidak muncul, hanya pasir + bayangan samar"),
+    ("Percobaan 2", (190, 160, 470, 380), "rectangle",
+     "menimpa astronaut: panel surya muncul, tapi lengan kanan & lencana dada astronaut hilang"),
+    ("Percobaan 3", (272, 150, 500, 340), "rectangle",
+     "kanan atas: hanya satu panel surya bersandar, belum terbaca sebagai satelit"),
+    ("Percobaan 4 (final)", (280, 230, 500, 420), "rectangle",
+     "tanah kosong kanan bawah: satelit utuh (badan + panel surya), astronaut & Bumi tidak tersentuh"),
 ]
 trial_masks = [create_manual_mask((W, H), box, shape) for _, box, shape, _ in MASK_TRIALS]
 show_images([overlay_mask(BASE_IMAGE, m) for m in trial_masks],

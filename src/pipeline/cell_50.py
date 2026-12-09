@@ -7,12 +7,13 @@ flush_gpu()
 refiner_pipe = StableDiffusionImg2ImgPipeline.from_pretrained(BASE_MODEL_ID, torch_dtype=DTYPE, **FP16_KWARGS).to(DEVICE)
 refiner_pipe.set_progress_bar_config(disable=True)
 
-# TODO(agent): prompt/strength final dari eksplorasi (docs/DECISIONS.md)
-REFINER_PROMPT = ("a cyberpunk man in a leather jacket standing in a neon-lit city street at night, rain, "
-                  "reflections, highly detailed digital art")
+# Dipilih dari eksplorasi (2 prompt x base 25/15 langkah x strength 0.3/0.4 x upscale 1.0/1.5, seed 42): Stage 1
+# cepat (15 langkah) sudah menentukan komposisi tetapi garisnya masih kabur; refiner strength 0.3 (nilai terkecil yang
+# perbedaannya jelas) menajamkan garis, visor, bintang, dan batuan tanpa mengubah pose/komposisi (docs/DECISIONS.md §2).
+REFINER_PROMPT = PROMPT   # tema sama dengan Kriteria 1 (astronaut 2D di bulan)
 REFINER_NEGATIVE_PROMPT = NEGATIVE_PROMPT
 REFINER_SEED = 42
-BASE_STEPS = 25
+BASE_STEPS = 15
 REFINER_STRENGTH = 0.3   # kecil: hanya memperhalus detail, komposisi dipertahankan
 REFINER_STEPS = 50       # langkah efektif img2img = int(REFINER_STEPS * REFINER_STRENGTH)
 REFINER_UPSCALE = 1.0    # >1: gambar Stage 1 diperbesar (LANCZOS) dulu agar refiner punya ruang menambah detail halus

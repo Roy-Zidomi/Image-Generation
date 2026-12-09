@@ -1,5 +1,6 @@
 # Inpainting memakai mask OTOMATIS (CLIPSeg) pada gambar hasil inpainting manual.
-# TODO(agent): prompt final dari eksplorasi (docs/DECISIONS.md)
+# Dipilih dari 4 kandidat eksplorasi: Bumi kartun berubah jelas menjadi Bumi detail (laut biru, benua, awan) dan
+# tetap menyatu; varian "cartoon" memberi tepi terpotong / warna yang tidak seperti Bumi (docs/DECISIONS.md §2).
 AUTO_INPAINT_PROMPT = "a detailed planet earth with blue oceans, swirling white clouds and a glowing atmosphere"
 AUTO_INPAINT_SEED = 9
 

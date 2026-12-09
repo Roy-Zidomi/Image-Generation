@@ -1,8 +1,8 @@
 INPAINT_SEED = 9   # wajib (rubrik)
-# TODO(agent): prompt & guidance final dipilih dari eksplorasi (docs/DECISIONS.md)
-# Gaya disamakan dengan gambar dasar (2D cartoon) agar satelit menyatu; CFG lebih tinggi agar objek baru benar-benar
-# muncul (run A: CFG 7.5 hanya menyambung latar di sekitar mask).
-INPAINT_PROMPT = ("a broken satellite with cracked solar panels lying on the moon surface, debris, "
+# Dipilih dari eksplorasi (6 mask x 3 prompt x CFG 7.5/12, semua seed 9): prompt ini + CFG 12 pada mask final
+# paling jelas menghasilkan satelit (badan putih + panel surya miring) bergaya 2D yang menyatu dengan gambar dasar;
+# prompt lain memberi piringan bulat / artefak teks (docs/DECISIONS.md §2).
+INPAINT_PROMPT = ("a crashed satellite with broken blue solar panels and a bent antenna on the sand, "
                   "2D digital art, cartoon illustration")
 INPAINT_GUIDANCE_SCALE = 12.0
 INPAINT_NEGATIVE_PROMPT = "blurry, low quality, distorted, deformed, text, watermark, frame, border"
