@@ -72,9 +72,9 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 ## Fase 5 — Notebook Streamlit & video
 
 - [x] **T5.1 [A]** Review `src/streamlit/*.py` (lihat §4 TECH_SPEC). Build → `submission/Streamlit_submission_BFGAI_<Nama>.ipynb` (`--strict`); `validate_notebook.py --kind streamlit --stage pre` → 0 FAIL; pytest hijau. — *Selesai 13 Des: 22 sel (10 kode), pre 0 FAIL / 0 WARN / 33 PASS, pytest 31 passed.*
-- [ ] **T5.2 [A→U] HANDOFF D** — `/colab-handoff streamlit`. User (detail `06_RUNBOOK_HANDOFF.md` §4 & `09_VIDEO_SCRIPT.md`):
-  1. Colab Secrets: `NGROK_AUTHTOKEN` (+ Notebook access ON). 2. Pilih sel terakhir (`ngrok.kill()`), jalankan **Runtime › Run before** (jangan *Run all* — sel terakhir menutup tunnel). 3. Buka URL ngrok → *Visit Site* → tunggu model termuat → **pemanasan** 1× generate. 4. Rekam layar mengikuti skrip (60–120 dtk). 5. Jalankan sel terakhir `ngrok.kill()`. 6. Download .ipynb → `runs/final/Streamlit_executed.ipynb`; video mentah → `runs/video/`.
-- [ ] **T5.3 [A]** `validate_notebook.py runs/final/Streamlit_executed.ipynb --kind streamlit --stage post --template …` → 0 FAIL; salin ke `submission/Streamlit_submission_BFGAI_<Nama>.ipynb`.
+- [x] **T5.2 [A→U] HANDOFF D** — `/colab-handoff streamlit`. User (detail `06_RUNBOOK_HANDOFF.md` §4 & `09_VIDEO_SCRIPT.md`):
+  1. Colab Secrets: `NGROK_AUTHTOKEN` (+ Notebook access ON). 2. Pilih sel terakhir (`ngrok.kill()`), jalankan **Runtime › Run before** (jangan *Run all* — sel terakhir menutup tunnel). 3. Buka URL ngrok → *Visit Site* → tunggu model termuat → **pemanasan** 1× generate. 4. Rekam layar mengikuti skrip (60–120 dtk). 5. Jalankan sel terakhir `ngrok.kill()`. 6. Download .ipynb → `runs/final/Streamlit_executed.ipynb`; video mentah → `runs/video/`. — *Selesai 13 Des: notebook sesi 1 diunduh 22:40; rekaman 1 tanpa klik Clear Memory → rekam ulang 22:57 (192 dtk) → `runs/video/raw_demo_2026-12-13_22-57-11.mp4` (DECISIONS §4).*
+- [x] **T5.3 [A]** `validate_notebook.py runs/final/Streamlit_executed.ipynb --kind streamlit --stage post --template …` → 0 FAIL; salin ke `submission/Streamlit_submission_BFGAI_<Nama>.ipynb`. — *Selesai 13 Des: post 0 FAIL / 0 WARN / 41 PASS (eksekusi 1..10, URL ngrok tercetak, 0 beda kode vs build, token tidak tersimpan — hanya karakter penyamar getpass); disalin ke submission.*
 
 **Gate 5:** notebook Streamlit executed + video mentah tersedia.
 
@@ -82,9 +82,9 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 6 — Video & requirements
 
-- [ ] **T6.1 [A]** `python scripts/check_video.py runs/video/<file> --convert-to submission/video_demo_aplikasi_BFGAI.mp4 [--start S --end E] [--max-width 1920]` → PASS (60–120 dtk, H.264).
-- [ ] **T6.2 [A]** Verifikasi isi video: `ffmpeg -i submission/video_demo_aplikasi_BFGAI.mp4 -vf fps=1/4 runs/video/frames/f_%03d.png` → buka frame → centang checklist adegan di `09_VIDEO_SCRIPT.md` §3 (V-16). Adegan kurang → minta user rekam ulang bagian itu.
-- [ ] **T6.3 [A]** `python scripts/make_requirements.py runs/final/Pipeline_executed.ipynb runs/final/Streamlit_executed.ipynb --out submission/requirements.txt`.
+- [x] **T6.1 [A]** `python scripts/check_video.py runs/video/<file> --convert-to submission/video_demo_aplikasi_BFGAI.mp4 [--start S --end E] [--max-width 1920]` → PASS (60–120 dtk, H.264). — *Selesai 13 Des: 7 segmen dipotong dulu dengan ffmpeg (DECISIONS §4) → PASS 116.9 dtk, H.264 1280×720 + AAC, 3.7 MB.*
+- [x] **T6.2 [A]** Verifikasi isi video: `ffmpeg -i submission/video_demo_aplikasi_BFGAI.mp4 -vf fps=1/4 runs/video/frames/f_%03d.png` → buka frame → centang checklist adegan di `09_VIDEO_SCRIPT.md` §3 (V-16). Adegan kurang → minta user rekam ulang bagian itu. — *Selesai 13 Des: frame di `runs/video/frames_final/` + cek per frame tiap sambungan; 10/10 butir §3 terpenuhi (V-16 LULUS).*
+- [x] **T6.3 [A]** `python scripts/make_requirements.py runs/final/Pipeline_executed.ipynb runs/final/Streamlit_executed.ipynb --out submission/requirements.txt`. — *Selesai 13 Des: 13 paket, versi persis dari output notebook.*
 
 ---
 
