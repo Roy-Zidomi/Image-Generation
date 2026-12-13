@@ -71,7 +71,7 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 5 — Notebook Streamlit & video
 
-- [ ] **T5.1 [A]** Review `src/streamlit/*.py` (lihat §4 TECH_SPEC). Build → `submission/Streamlit_submission_BFGAI_<Nama>.ipynb` (`--strict`); `validate_notebook.py --kind streamlit --stage pre` → 0 FAIL; pytest hijau.
+- [x] **T5.1 [A]** Review `src/streamlit/*.py` (lihat §4 TECH_SPEC). Build → `submission/Streamlit_submission_BFGAI_<Nama>.ipynb` (`--strict`); `validate_notebook.py --kind streamlit --stage pre` → 0 FAIL; pytest hijau. — *Selesai 13 Des: 22 sel (10 kode), pre 0 FAIL / 0 WARN / 33 PASS, pytest 31 passed.*
 - [ ] **T5.2 [A→U] HANDOFF D** — `/colab-handoff streamlit`. User (detail `06_RUNBOOK_HANDOFF.md` §4 & `09_VIDEO_SCRIPT.md`):
   1. Colab Secrets: `NGROK_AUTHTOKEN` (+ Notebook access ON). 2. Pilih sel terakhir (`ngrok.kill()`), jalankan **Runtime › Run before** (jangan *Run all* — sel terakhir menutup tunnel). 3. Buka URL ngrok → *Visit Site* → tunggu model termuat → **pemanasan** 1× generate. 4. Rekam layar mengikuti skrip (60–120 dtk). 5. Jalankan sel terakhir `ngrok.kill()`. 6. Download .ipynb → `runs/final/Streamlit_executed.ipynb`; video mentah → `runs/video/`.
 - [ ] **T5.3 [A]** `validate_notebook.py runs/final/Streamlit_executed.ipynb --kind streamlit --stage post --template …` → 0 FAIL; salin ke `submission/Streamlit_submission_BFGAI_<Nama>.ipynb`.
