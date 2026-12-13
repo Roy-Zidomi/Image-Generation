@@ -1,11 +1,11 @@
 ### **Guidance Scale Explanation:**
 
-*Pengaturan eksperimen: prompt, negative prompt, seed [ISI: 222], dan [ISI: N] inference steps dikunci; hanya CFG yang diubah: [ISI: 2.0, 7.5, 16.0].*
+*Pengaturan eksperimen: prompt, negative prompt, seed 222, dan 40 inference steps dikunci; hanya CFG yang diubah: 2.0, 7.5, 16.0. CFG mengatur seberapa kuat prediksi bersyarat prompt didorong menjauh dari prediksi tanpa prompt.*
 
-*   **Gambar dengan "Scale" Rendah (CFG [ISI]):**  
-[ISI: 3–5 kalimat dari gambar NYATA — tingkat detail, kesesuaian dengan prompt (apakah astronaut putih / permukaan bulan / Bumi / gaya 2D muncul?), variasi visual (warna, komposisi), contoh konkret yang terlihat.]
+*   **Gambar dengan "Scale" Rendah (CFG 2.0):**  
+Pada CFG 2.0 unsur utama prompt masih ada (astronaut berbaju putih, permukaan berbatu, planet di langit malam), tetapi model menafsirkannya jauh lebih bebas. Permukaan bulan berwarna oker keemasan dengan tekstur goresan seperti lukisan cat dan batu-batu pipih ungu-cokelat; kawah bulat hampir tidak terbentuk, dan muncul genangan biru-ungu di kiri astronaut yang tidak diminta prompt. Bumi di kanan atas berubah menjadi planet bergaris horizontal biru-toska-putih (lebih mirip planet gas), langit berwarna merah marun, dan helm astronaut berbentuk kotak dengan visor toska. Variasi visualnya paling besar, tetapi garisnya kurang bersih sehingga kesesuaian dengan prompt ("craters", "planet Earth", "cartoon illustration") hanya sedang.
 
-*   **Gambar dengan "Scale" Tinggi (CFG [ISI]):**  
-[ISI: 3–5 kalimat — perbedaan dibanding CFG rendah: detail, kedekatan dengan prompt, saturasi/kontras, artefak bila ada.]
+*   **Gambar dengan "Scale" Tinggi (CFG 16.0):**  
+Dibanding CFG 2.0, CFG 16.0 jauh lebih patuh pada objek utama: astronaut putih bervisor hitam dengan lencana bergaris dan emblem biru di dada, serta Bumi bulat biru di kanan atas, tergambar jelas dalam gaya kartun dengan bidang warna rata. Namun "vibrant colors" diterjemahkan berlebihan: warna sangat jenuh dan kontras (tanah merah-oranye polos melawan langit biru navy). Detail latar justru berkurang, karena kawah di tanah hampir hilang dan hanya tersisa bayangan elips merah tua di bawah kaki, serta muncul artefak kecil berupa sarung tangan kuning keemasan dengan jari yang tidak rapi. Kemungkinan dorongan guidance yang terlalu kuat membuat model menonjolkan objek utama dan menyederhanakan sisanya (gejala oversaturation).
 
-*   **Kesimpulan:** [ISI: 1–2 kalimat — trade-off kreativitas vs kepatuhan prompt; nilai CFG yang paling seimbang untuk prompt ini & alasannya.]
+*   **Kesimpulan:** CFG rendah memberi variasi dan kreativitas tetapi kepatuhan pada prompt lemah, sedangkan CFG sangat tinggi patuh pada objek utama namun oversaturated dan kehilangan detail kawah. Untuk prompt ini CFG 7.5 paling seimbang: keempat elemen (astronaut putih, permukaan bulan berkawah, Bumi berbenua, gaya 2D) muncul dengan garis kartun bersih dan warna cerah tanpa artefak yang mencolok.

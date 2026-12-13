@@ -1,14 +1,14 @@
 ### **Scheduler Comparation:**
 
-*Pengaturan eksperimen: prompt, negative prompt, seed [ISI: 222] dan CFG [ISI] sama; tiap scheduler dijalankan pada [ISI: 15 dan 30] steps tanpa memuat ulang model (`load_scheduler`). Waktu per gambar: [ISI dari output].*
+*Pengaturan eksperimen: prompt, negative prompt, seed 222 dan CFG 9.0 sama; tiap scheduler dijalankan pada 15 dan 30 steps tanpa memuat ulang model (`load_scheduler`). Waktu per gambar (15 / 30 steps): Euler A 2.7 / 4.8 detik, DPM++ 3.4 / 4.8 detik, DDIM 3.1 / 4.9 detik.*
 
 *   **Gambar dengan "Euler A Scheduler":**  
-[ISI: 3–5 kalimat dari gambar NYATA — karakter visual (lembut/tajam, warna, komposisi), konsistensi antara 15 vs 30 steps (Euler A bersifat ancestral: menambah noise tiap langkah sehingga komposisi bisa berubah), waktu.]
+Euler A (`EulerAncestralDiscreteScheduler`) paling menyimpang dari prompt: kedua hasilnya bergaya fotorealistis, bukan ilustrasi 2D, meskipun "photorealistic" dan "photograph" ada di negative prompt. Pada 15 step (2.7 detik) tampak planet besar seperti dilihat dari orbit, di atas permukaan oranye mulus yang nyaris tanpa kawah, dengan astronaut berbendera AS yang terpotong di tepi kanan. Pada 30 step (4.8 detik) komposisinya berubah total: permukaan bulan abu-abu ala foto Apollo, debu buram di latar depan, Bumi sabit kecil di kiri atas, dan astronaut close-up bervisor emas. Perubahan besar antar jumlah step ini khas scheduler ancestral yang menambahkan noise acak baru di setiap langkah; kemungkinan lintasannya jatuh ke "mode" foto astronaut yang sangat dominan di data latih SD 1.5.
 
 *   **Gambar dengan "DPM++ Scheduler":**  
-[ISI: 3–5 kalimat — kualitas pada step sedikit, ketajaman/detail, konsistensi 15 vs 30, waktu.]
+DPM++ 2M Karras (`DPMSolverMultistepScheduler`) sudah menghasilkan ilustrasi 2D yang bersih pada 15 step (3.4 detik): astronaut putih bervisor hitam di atas bukit pasir oranye-merah muda, Bumi biru berbenua putih di kanan atas, dan bulan cokelat berkawah di kiri atas, meski kawah di tanah hampir tidak tampak (hanya ada bayangan). Hasil 30 step (4.8 detik) hampir identik (komposisi, warna, dan posisi objek sama); bedanya hanya gradasi bukit sedikit lebih halus, pose tangan sedikit berubah, dan muncul satu bulan putih kecil. Konsistensi 15 vs 30 step ini menunjukkan DPM++ konvergen cepat, dan hasilnya paling mirip dengan `generate_advanced_image` (scheduler bawaan PNDM, 40 step).
 
 *   **Gambar dengan "DDIM Scheduler":**  
-[ISI: 3–5 kalimat — kehalusan, detail pada step sedikit vs banyak, determinisme (eta=0), waktu.]
+DDIM (`DDIMScheduler`, eta = 0 sehingga deterministik tanpa noise tambahan per langkah) tetap mempertahankan gaya 2D, tetapi pada 15 step (3.1 detik) hasilnya belum matang: tanah oranye dipenuhi batu-batu pipih ungu, helm astronaut berbentuk kotak dengan visor toska, dan bulan di kiri atas hanya berupa lingkaran kuning polos. Pada 30 step (4.9 detik) batu ungu menghilang dan hasilnya mendekati DPM++: astronaut bervisor hitam, bayangan ungu di bukit pasir oranye, Bumi biru di kanan atas, dan bulan kuning berkawah. Posisi astronaut, Bumi, dan bulan tetap sama antara 15 dan 30 step (komposisi stabil), tetapi DDIM butuh lebih banyak step daripada DPM++ untuk mencapai detail yang bersih.
 
-*   **Kesimpulan:** [ISI: scheduler mana yang paling cocok untuk prompt ini & alasannya (kualitas vs kecepatan).]
+*   **Kesimpulan:** Selisih waktu antar scheduler relatif kecil (15 step: 2.7–3.4 detik; 30 step: 4.8–4.9 detik) karena tiap step tetap satu kali evaluasi UNet, sehingga pilihan scheduler lebih ditentukan oleh kualitas. Untuk prompt ini DPM++ paling cocok: sudah bersih dan sesuai prompt pada 15 step (hemat ±1.4 detik per gambar dibanding 30 step), sedangkan DDIM butuh ±30 step dan Euler A keluar dari gaya 2D yang diminta.

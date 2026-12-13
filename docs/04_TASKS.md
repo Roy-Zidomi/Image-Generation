@@ -48,9 +48,9 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 3 — Build notebook Pipeline final
 
-- [ ] **T3.1 [A]** Build tanpa overlay → `submission/Pipeline_submission_BFGAI_<Nama>.ipynb` (`--strict`).
-- [ ] **T3.2 [A]** `python -m pytest -q tests` + `validate_notebook.py … --kind pipeline --stage pre --template …` → 0 FAIL, 0 WARN (WARN harus dijelaskan di DECISIONS bila tersisa).
-- [ ] **T3.3 [A→U] HANDOFF C** — `/colab-handoff pipeline-final`. User: upload → T4 (GPU sama dengan eksplorasi) → **Runtime › Restart session and run all** → setelah selesai **File › Download › Download .ipynb** → taruh di `runs/final/` (nama bebas, mis. `Pipeline_executed.ipynb`).
+- [x] **T3.1 [A]** Build tanpa overlay → `submission/Pipeline_submission_BFGAI_<Nama>.ipynb` (`--strict`). — *Selesai 9 Des: 51 sel (19 kode).*
+- [x] **T3.2 [A]** `python -m pytest -q tests` + `validate_notebook.py … --kind pipeline --stage pre --template …` → 0 FAIL, 0 WARN (WARN harus dijelaskan di DECISIONS bila tersisa). — *Selesai 9 Des: pre 0 FAIL / 0 WARN / 30 PASS, dry-run OK, pytest 31 passed.*
+- [x] **T3.3 [A→U] HANDOFF C** — `/colab-handoff pipeline-final`. User: upload → T4 (GPU sama dengan eksplorasi) → **Runtime › Restart session and run all** → setelah selesai **File › Download › Download .ipynb** → taruh di `runs/final/` (nama bebas, mis. `Pipeline_executed.ipynb`). — *Selesai 13 Des: Colab T4, disalin ke `runs/final/Pipeline_executed.ipynb`.*
 
 **Gate 3:** file executed ada di `runs/final/`.
 
@@ -58,12 +58,12 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 4 — Verifikasi output Pipeline & observasi
 
-- [ ] **T4.1 [A]** `python scripts/validate_notebook.py runs/final/Pipeline_executed.ipynb --kind pipeline --stage post --template templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb` — pada tahap ini FAIL yang wajar hanya OBS (observasi belum diisi).
-- [ ] **T4.2 [A]** `python scripts/extract_outputs.py runs/final/Pipeline_executed.ipynb --out runs/final/extracted_pipeline` → buka **setiap** PNG; isi tabel bukti V-01…V-14 di `DECISIONS.md` §3 (LULUS/GAGAL + alasan singkat).
-- [ ] **T4.3 [A]** Jika ada V-xx GAGAL → ubah parameter di `src/` → kembali ke T3.1 (maks. 2 iterasi; bila masih gagal, diskusikan opsi dengan user).
-- [ ] **T4.4 [A]** Tulis observasi dari gambar nyata: salin `src/observations/obs_*.md` → isi semua `[ISI…]` mengikuti `08_OBSERVATION_GUIDE.md`. Suntikkan:
+- [x] **T4.1 [A]** `python scripts/validate_notebook.py runs/final/Pipeline_executed.ipynb --kind pipeline --stage post --template templates/Template_Pipeline_submission_BFGAI_Nama-siswa.ipynb` — pada tahap ini FAIL yang wajar hanya OBS (observasi belum diisi). — *Selesai 13 Des: 3 FAIL (hanya 3 sel observasi), 0 WARN, 52 PASS.*
+- [x] **T4.2 [A]** `python scripts/extract_outputs.py runs/final/Pipeline_executed.ipynb --out runs/final/extracted_pipeline` → buka **setiap** PNG; isi tabel bukti V-01…V-14 di `DECISIONS.md` §3 (LULUS/GAGAL + alasan singkat). — *Selesai 13 Des: 20 PNG dibuka, V-01…V-14 LULUS; V-13 juga dinilai subagent rubric-reviewer (Advanced, tanpa bingkai).*
+- [x] **T4.3 [A]** Jika ada V-xx GAGAL → ubah parameter di `src/` → kembali ke T3.1 (maks. 2 iterasi; bila masih gagal, diskusikan opsi dengan user). — *Tidak diperlukan: tidak ada V-xx GAGAL; catatan kosmetik tanpa run ulang di DECISIONS §4.*
+- [x] **T4.4 [A]** Tulis observasi dari gambar nyata: salin `src/observations/obs_*.md` → isi semua `[ISI…]` mengikuti `08_OBSERVATION_GUIDE.md`. Suntikkan:
   `python scripts/fill_markdown.py --nb runs/final/Pipeline_executed.ipynb --out submission/Pipeline_submission_BFGAI_<Nama>.ipynb --by-heading "Guidance Scale Explanation" src/observations/obs_cfg.md --by-heading "Inference Step Explanation" src/observations/obs_steps.md --by-heading "Scheduler Comparation" src/observations/obs_scheduler.md`
-- [ ] **T4.5 [A]** Validasi post pada file di `submission/` → **0 FAIL**.
+- [x] **T4.5 [A]** Validasi post pada file di `submission/` → **0 FAIL**. — *Selesai 13 Des: 0 FAIL, 0 WARN, 55 PASS (observasi 323/345/467 kata); hanya sel markdown 13/16/21 yang berbeda dari notebook executed.*
 
 **Gate 4:** notebook Pipeline final (executed + observasi) di `submission/`, 0 FAIL, V-01…V-15 LULUS.
 
