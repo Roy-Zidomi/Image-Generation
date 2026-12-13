@@ -82,7 +82,7 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 6 — Video & requirements
 
-- [x] **T6.1 [A]** `python scripts/check_video.py runs/video/<file> --convert-to submission/video_demo_aplikasi_BFGAI.mp4 [--start S --end E] [--max-width 1920]` → PASS (60–120 dtk, H.264). — *Selesai 13 Des: 7 segmen dipotong dulu dengan ffmpeg (DECISIONS §4) → PASS 116.9 dtk, H.264 1280×720 + AAC, 3.7 MB.*
+- [x] **T6.1 [A]** `python scripts/check_video.py runs/video/<file> --convert-to submission/video_demo_aplikasi_BFGAI.mp4 [--start S --end E] [--max-width 1920]` → PASS (60–120 dtk, H.264). — *Selesai 13 Des: 7 segmen dipotong dulu dengan ffmpeg (DECISIONS §4) → PASS 116.9 dtk; setelah saran reviewer frame terakhir ditahan 2 dtk → 118.9 dtk, H.264 1280×720 + AAC, 3.7 MB.*
 - [x] **T6.2 [A]** Verifikasi isi video: `ffmpeg -i submission/video_demo_aplikasi_BFGAI.mp4 -vf fps=1/4 runs/video/frames/f_%03d.png` → buka frame → centang checklist adegan di `09_VIDEO_SCRIPT.md` §3 (V-16). Adegan kurang → minta user rekam ulang bagian itu. — *Selesai 13 Des: frame di `runs/video/frames_final/` + cek per frame tiap sambungan; 10/10 butir §3 terpenuhi (V-16 LULUS).*
 - [x] **T6.3 [A]** `python scripts/make_requirements.py runs/final/Pipeline_executed.ipynb runs/final/Streamlit_executed.ipynb --out submission/requirements.txt`. — *Selesai 13 Des: 13 paket, versi persis dari output notebook.*
 
@@ -90,9 +90,9 @@ Centang `[x]` saat selesai dan catat hal penting di `docs/DECISIONS.md`. Jangan 
 
 ## Fase 7 — Audit independen, packaging, serah terima
 
-- [ ] **T7.1 [A]** Jalankan subagent **rubric-reviewer** (`.claude/agents/rubric-reviewer.md`) atas `submission/`. Perbaiki semua temuan *blocking*; temuan minor dicatat.
-- [ ] **T7.2 [A]** `python scripts/package_submission.py --name <Nama>` → `submission/BFGAI_<Nama>.zip`.
-- [ ] **T7.3 [A]** Jalani `docs/11_QA_CHECKLIST.md` sampai semua tercentang.
-- [ ] **T7.4 [A→U]** Serahkan: lokasi zip, ringkasan 3–5 baris (apa yang dicapai per kriteria), dan pengingat unggah di halaman submission Dicoding.
+- [x] **T7.1 [A]** Jalankan subagent **rubric-reviewer** (`.claude/agents/rubric-reviewer.md`) atas `submission/`. Perbaiki semua temuan *blocking*; temuan minor dicatat. — *Selesai 13 Des: Advanced ×3, tanpa blocking, perkiraan Bintang 5; 2 saran opsional dikerjakan (DECISIONS §4, §6).*
+- [x] **T7.2 [A]** `python scripts/package_submission.py --name <Nama>` → `submission/BFGAI_<Nama>.zip`. — *Selesai 13 Des: `BFGAI_Roy-Aldonit-Zidomi.zip` 19.6 MB, 4 entri di root, identik byte dengan sumber.*
+- [x] **T7.3 [A]** Jalani `docs/11_QA_CHECKLIST.md` sampai semua tercentang. — *Selesai 13 Des.*
+- [x] **T7.4 [A→U]** Serahkan: lokasi zip, ringkasan 3–5 baris (apa yang dicapai per kriteria), dan pengingat unggah di halaman submission Dicoding.
 
 **Definition of Done:** lihat `01_PRD.md` §11.

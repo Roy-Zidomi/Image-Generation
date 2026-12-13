@@ -68,7 +68,7 @@ Run final: Colab Tesla T4, 13 Des 2026, *Restart session and run all* (execution
 | V-13 | `cell48_outpainting-zoom-out-generate_k0.png` | LULUS | 768×512 → 1024×768 (+128 px tiap sisi): langit berbintang meluas ke atas/kiri/kanan (planet abu-biru & bulan baru), bukit pasir menyambung ke kiri/kanan/bawah, planet cokelat yang tadinya terpotong kini utuh; tidak ada bingkai/border/vignette. **Penilaian independen subagent rubric-reviewer: Advanced, risiko rendah.** Catatan jujur: garis lurus samar di batas tempel-ulang (x≈150, x≈872, y≈616; lompatan warna 6–7 level akibat pergeseran warna VAE di pita overlap) baru jelas pada zoom 3× |
 | V-14 | `cell50_base-refiner-image-generation_k0.png`, `_k1.png` | LULUS | "Before (Base)" / "After (Refiner)" berdampingan + crop detail; komposisi & pose sama; After lebih bersih (garis kartun tegas, visor tajam, batuan bertekstur); ketajaman 939.8 → 1039.2 (keduanya 512×512). Catatan: refiner menambah objek kecil mirip UFO di kanan atas |
 | V-15 | sel 13 / 16 / 21 (`src/observations/*.md`) | LULUS | Ditulis setelah membuka tiap panel (diperbesar 2×); menyebut nilai, objek, warna, artefak, dan waktu persis dari judul gambar; validator 323 / 345 / 467 kata, tanpa placeholder |
-| V-16 | `submission/video_demo_aplikasi_BFGAI.mp4` (frame tiap 4 dtk di `runs/video/frames_final/` + cek per frame 30 fps di setiap sambungan) | LULUS | 116.9 dtk, H.264 1280×720. 0:00 sel Colab "Membuat Public URL" + URL ngrok; 0:03–0:18 slider Quality Steps & Creativity (CFG) digeser (25 / 9.03), Seed 222, dropdown Scheduler terbuka menampilkan Euler A / DPM++ / DDIM, Batch Size 4; 0:18–0:24 Prompt & Negative Prompt di-paste (scheduler diganti ke DDIM) → 🚀 Initialize Generation; proses 0:26–0:42 utuh; grid 2×2 (Img 1–4) di-scroll → Select Img 1 → toast "Image 1 Selected for Editing!"; 0:54 🧹 Clear Memory → toast **"Memory Cleared!"**; 0:56 tab 🛠️ EDIT (kanvas dimunculkan via toggle mode); coretan mask putih di pasir → ⚡ Execute (Strength 1.00) → "Inpainting Selesai!" → panel surya biru di pasir (1:28); 1:31 Outpainting → prompt deskriptif → 🔍 Zoom Out → "Expanding Canvas…" utuh → gambar meluas (bulan & planet tambahan, tanah memanjang), tanpa bingkai |
+| V-16 | `submission/video_demo_aplikasi_BFGAI.mp4` (frame tiap 4 dtk di `runs/video/frames_final/` + cek per frame 30 fps di setiap sambungan) | LULUS | 118.9 dtk (2 dtk terakhir = frame diam hasil zoom out), H.264 1280×720. 0:00 sel Colab "Membuat Public URL" + URL ngrok; 0:03–0:18 slider Quality Steps & Creativity (CFG) digeser (25 / 9.03), Seed 222, dropdown Scheduler terbuka menampilkan Euler A / DPM++ / DDIM, Batch Size 4; 0:18–0:24 Prompt & Negative Prompt di-paste (scheduler diganti ke DDIM) → 🚀 Initialize Generation; proses 0:26–0:42 utuh; grid 2×2 (Img 1–4) di-scroll → Select Img 1 → toast "Image 1 Selected for Editing!"; 0:54 🧹 Clear Memory → toast **"Memory Cleared!"**; 0:56 tab 🛠️ EDIT (kanvas dimunculkan via toggle mode); coretan mask putih di pasir → ⚡ Execute (Strength 1.00) → "Inpainting Selesai!" → panel surya biru di pasir (1:28); 1:31 Outpainting → prompt deskriptif → 🔍 Zoom Out → "Expanding Canvas…" utuh → gambar meluas (bulan & planet tambahan, tanah memanjang), tanpa bingkai |
 
 ## §4 Penyimpangan dari kit / perubahan desain
 
@@ -89,17 +89,50 @@ Run final: Colab Tesla T4, 13 Des 2026, *Restart session and run all* (execution
 | 2026-12-13 | HANDOFF D (Streamlit), tanpa ubah kode: (1) **kanvas kosong** — `st_canvas` (streamlit-drawable-canvas 0.8.0) yang di-mount saat tab "🛠️ EDIT" tersembunyi (setelah *Select Img*) mendapat tinggi iframe 0; solusi: di tab EDIT ganti radio ke *Outpainting* lalu kembali ke *Inpainting* → kanvas di-mount ulang saat terlihat (tinggi 540, gambar + toolbar tampil). Direproduksi & diverifikasi lokal: server Streamlit 1.68 + Chrome headless (CDP). (2) Menjalankan ulang sel token di VM yang sama → `PyngrokNgrokError: Authtoken already set in configuration file` (*Restart session* tidak menghapus `/root/.config/ngrok/ngrok.yml`) → solusi: *Disconnect and delete runtime* → *Run before*. (3) Demo inpainting memakai Strength 1.00 + prompt panjang bergaya J1 ("a crashed satellite with broken blue solar panels and a bent antenna on the sand, 2D digital art, cartoon illustration") karena Strength 0.85 + prompt pendek `07_PROMPTS` §5 tidak memunculkan satelit saat pemanasan | Kode beku setelah run final (aturan 5); bug (1) ada di library yang versinya dikunci rubrik dan tidak memengaruhi fungsi (coretan tetap dikirim sebagai mask ke inpainting); langkah dicatat agar bisa diulang |
 | 2026-12-13 | Sel instalasi kedua notebook mencetak pesan merah pip resolver `datasets 5.0.1 requires huggingface-hub<2.0,>=0.25.0, but you have huggingface-hub 2.7.0` → dibiarkan | Berasal dari paket bawaan Colab (`datasets`) yang tidak dipakai; bukan output *error* (stream stdout), semua sel tetap tereksekusi tanpa exception dan sel berikutnya mencetak versi yang sesuai kunci; validator S12/S13 PASS. Menghilangkannya = ubah kode + run ulang kedua notebook |
 | 2026-12-13 | **Video direkam ulang lalu dipotong (7 segmen, ffmpeg `trim`+`concat`)**. Rekaman 1 (22:33, 213 dtk) tidak memuat klik Clear Memory — pemindaian area toast 2 fps hanya menemukan "Image 1 Selected" → peserta merekam ulang mengikuti skrip adegan (22:57, 192 dtk; mentah di `runs/video/`). Bagian dibuang (detik mentah): jendela OBS 0–0.6; kedip muat halaman 3.95–6.5; Alt+Tab/Notepad saat menyalin prompt 21.2–27.75, 32.2–36.7, 165.6–169.9; percobaan inpainting pertama tanpa satelit 78.6–125.5 (inpainting di app memakai seed acak, `run_inpainting(..., seed=None)`); 8 dtk di tengah gerakan mencoret mask kedua 131–139; tab Colab/OBS di akhir 190.3–192.1. Proses generate/inpainting/zoom out tidak pernah dipotong atau dipercepat. Setiap sambungan dicek per frame (30 fps); 2 sambungan sempat memuat 1–3 frame Notepad/task switcher → batas digeser +0.15–0.2 dtk lalu dicek ulang bersih. Notebook Streamlit yang dikumpulkan berasal dari sesi pertama (kode & domain ngrok sama) | Brief: 30 dtk–2 menit; checklist `09_VIDEO_SCRIPT` §3 mewajibkan toast Clear Memory terlihat; yang dipotong hanya bagian non-fungsional dan percobaan gagal, sehingga video tetap jujur |
+| 2026-12-13 | Setelah review independen, 2 saran opsional rubric-reviewer dikerjakan: (1) hasil zoom out hanya ±3 dtk di akhir video → frame terakhir ditahan 2 dtk (`tpad=stop_mode=clone`, audio `apad`), total 116.9 → 118.9 dtk; tidak ada proses yang dipotong; (2) `requirements.txt` dibuat ulang dari kedua notebook di `submission/` — isi versi identik, header kini menyebut nama file yang ikut di zip (bukan `*_executed.ipynb`). Zip dibuat ulang | Hasil akhir lebih nyaman dilihat reviewer; header tidak lagi merujuk file yang tidak dikumpulkan. Saran lain (judul bertumpuk, panel mask, komentar sel 35/37, baris pip) sengaja tidak dikerjakan: perlu ubah kode + run GPU ulang (kode beku) dan reviewer menilainya minor |
 
 Cek T1.2 (8 Des 2026): seluruh prompt di `src/` + prompt demo Streamlit dihitung dengan `count_clip_tokens.py --backend bundled` → semua ≤ 75 token (terpanjang 33: P0 & negative prompt rubrik).
 
 ## §5 Hasil validasi akhir
 
 ```
-(tempel ringkasan pytest, validate_notebook post ×2, check_video, package_submission)
+13 Des 2026, state final (setelah saran opsional reviewer dikerjakan):
+python -m pytest -q tests                                  → 31 passed (82.8 s)
+validate_notebook.py Pipeline  --kind pipeline  --stage post → 0 FAIL, 0 WARN, 55 PASS
+validate_notebook.py Streamlit --kind streamlit --stage post → 0 FAIL, 0 WARN, 41 PASS
+check_video.py submission/video_demo_aplikasi_BFGAI.mp4    → PASS: 118.9 s, h264 1280x720, aac, 3.7 MB
+package_submission.py --name Roy-Aldonit-Zidomi            → OK: submission/BFGAI_Roy-Aldonit-Zidomi.zip, 19.6 MB
+  isi (root): Pipeline_submission_BFGAI_Roy-Aldonit-Zidomi.ipynb 21.58 MB · Streamlit_submission_BFGAI_Roy-Aldonit-Zidomi.ipynb 0.03 MB
+              · video_demo_aplikasi_BFGAI.mp4 3.72 MB · requirements.txt; testzip bersih, identik byte dengan sumber
+Kepatuhan: seed 222 & 9, negative prompt persis, model stable-diffusion-v1-5/*, signature 5 fungsi sesuai rubrik,
+  0 token/secret (pola gsk_/hf_/ngrok) di kode & output, runwayml/ hanya di 2 komentar penjelas (C06 PASS).
+Matrix 02: 38/38 baris ✅ · QA checklist 11: semua tercentang.
 ```
 
 ## §6 Laporan rubric-reviewer
 
 ```
-(tempel ringkasan level per kriteria + temuan)
+Subagent rubric-reviewer (independen, read-only), 13 Des 2026. Memeriksa ulang sendiri: validator ×2,
+check_video, 20 gambar output Pipeline (zoom out: peta tepi + profil gradien di batas), frame video
+tiap 2 dtk (+ tiap 0.5 dtk di 48–65.5 dtk) dan kode sel.
+
+KRITERIA 1: Advanced — fungsi/model sesuai; PROMPT sama di kedua fungsi (31/75 token), seed 222,
+  negative prompt identik rubrik; CFG 2.0/7.5/16.0 & steps 5/10/15/30/50 berlabel; observasi
+  dicocokkan per klaim (semua benar, angka waktu cocok); batch 4 satu panggilan → grid 2×2;
+  load_scheduler (from_config, tanpa reload) Euler A / DPM++ / DDIM + observasi akurat.
+KRITERIA 2: Advanced — 4 percobaan mask hardcode dengan alasan sesuai gambar; inpainting seed 9 →
+  satelit + panel surya, astronaut & Bumi utuh; CLIPSeg "a blue planet" 0.953 / 7.2%; auto-inpaint
+  pada hasil manual; outpaint kanan 768×512 natural + bendera; zoom out 4 arah 1024×768 dari hasil
+  outpaint, peta tepi tanpa garis bingkai; refiner img2img strength 0.3, Before/After komposisi identik.
+KRITERIA 3: Advanced — semua komponen Basic/Skilled/Advanced ADA dan BERFUNGSI di video (slider,
+  prompt/negative, Generate + hasil, Batch 4 grid 2×2, dropdown 3 scheduler, Clear Memory + toast,
+  tab EDIT, canvas → mask → inpainting, zoom out); URL ngrok di notebook = URL di video.
+KETENTUAN BERKAS: OK (nama 4 file persis brief, eksekusi urut, tanpa error/Traceback/token).
+PERKIRAAN BINTANG: 5. Temuan BLOCKING: tidak ada.
+
+Minor (tidak menurunkan level): suptitle bertumpuk (sel 10/15/20/28/35); panel mask tampak hitam
+(sel 41/46); kesan "broken" satelit lemah; komentar sel 35/37 tidak cocok dengan output final;
+baris merah pip resolver; kanvas kosong sampai mode di-toggle (video 57–62 dtk).
+Dikerjakan setelah review (§4): hasil zoom out ditahan 2 dtk di akhir video; header requirements.txt.
+Sengaja tidak dikerjakan: sisanya butuh ubah kode + run GPU ulang (kode beku).
 ```
